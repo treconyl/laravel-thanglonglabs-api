@@ -1,0 +1,27 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - Modules
+        - routes
+        - database
+    excludePaths:
+        - vendor
+        - node_modules
+        - Modules/*/vendor
+    ignoreErrors:
+        # Eloquent attributes are dynamic columns (no @property docblocks); JsonResource proxies them to the model.
+        - '#^Access to an undefined property (Illuminate\\Database\\Eloquent\\Model|Illuminate\\Http\\Resources\\Json\\\w+|[\w\\]+Resource|[\w\\]+Collection|App\\Models\\\w+)::\$\w+\.$#'
+        - '#^Access to an undefined property .*(HigherOrderCollectionProxy|Collection<).*::\$\w+\.$#'
+        # Redundant ?-> inside ?? is harmless defensive style, not a behaviour bug.
+        - '#^Using nullsafe (property|method) access .* on left side of \?\? is unnecessary#'
+        # Laravel stub lacks ->comment() on ForeignKeyDefinition (valid at runtime on PostgreSQL/sqlite builders).
+        - '#^Call to an undefined method Illuminate\\Database\\Schema\\ForeignKeyDefinition::comment\(\)#'
+        # Upper-case sort direction is accepted by Laravel at runtime (normalised by the grammar).
+        - '#expects ''asc''\|''desc''\|SortDirection, ''DESC'' given#'
+        # Defensive method_exists() guards kept for partially-mocked users; always-true noise.
+        - '#^Call to function method_exists\(\) with .* will always evaluate to true#'

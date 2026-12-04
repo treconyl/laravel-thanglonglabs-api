@@ -1,0 +1,1633 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ActivityLog model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/ActivityHistoryController.php
+
+		-
+			message: '#^Match arm comparison between ''banned'' and ''banned'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/AuthController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/CategoryController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addresses\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Parameter \#1 \$owner of method Modules\\Admin\\Http\\Controllers\\CustomerController\:\:syncDefaultAddress\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\Accountant\\CustomerPushService\:\:push\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Parameter \#1 \$users of method App\\Services\\Accountant\\CustomerPushService\:\:pushMany\(\) expects Illuminate\\Support\\Enumerable\<int, App\\Models\\User\>, Illuminate\\Support\\LazyCollection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Parameter \#2 \$owner of method App\\Services\\Order\\FamiliarCarrierService\:\:autoAssignOverdue\(\) expects App\\Models\\User\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/CustomerConventionController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{user_id\: int\<0, max\>, name\: string, shop_name\: string, phone\: non\-falsy\-string, email\: mixed, debt_limit\: int, current_debt\: int\<1, max\>, over_amount\: int\<0, max\>, \.\.\.\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_values contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 5
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Order\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\OrderStatusLog\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 5
+			path: Modules/Admin/app/Http/Controllers/DailyReportController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/ImageController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:cutRules\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/MaterialController.php
+
+		-
+			message: '#^Call to function token_get_all\(\) on a separate line has no effect\.$#'
+			identifier: function.resultUnused
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/MobileOpsController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/MobileOpsController.php
+
+		-
+			message: '#^Parameter \#1 \$order of job class App\\Jobs\\Order\\ComposeOrderImagesJob constructor expects App\\Models\\Order in App\\Jobs\\Order\\ComposeOrderImagesJob\:\:dispatch\(\), int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/MobileOpsController.php
+
+		-
+			message: '#^Offset ''version'' on array\{password_hash\: string\|null, updated_at\?\: string\|null, updated_by\?\: string\|null, version\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/MonthlyRevenueReportController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 4
+			path: Modules/Admin/app/Http/Controllers/OrderA5SlipController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''user'' and ''1'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/OrderA5SlipController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getDepartment\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: Modules/Admin/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#4 \$owner of method App\\Services\\Order\\AdminOrderEditService\:\:apply\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Property App\\Models\\Order\:\:\$expected_delivery_at \(Carbon\\Carbon\|null\) does not accept string\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Property App\\Models\\Order\:\:\$items_count is not writable\.$#'
+			identifier: assign.propertyReadOnly
+			count: 3
+			path: Modules/Admin/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\OrderScanItem\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Order\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Page model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/PageController.php
+
+		-
+			message: '#^Parameter \#1 \$category of method Modules\\Admin\\Http\\Controllers\\ProductController\:\:isAlbumCategoryModel\(\) expects App\\Models\\ProductCategory\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Parameter \#1 \$category of method Modules\\Admin\\Http\\Controllers\\ProductController\:\:isFrameSetCategoryModel\(\) expects App\\Models\\ProductCategory\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Parameter \#1 \$products of method App\\Services\\Accountant\\ProductPushService\:\:pushMany\(\) expects Illuminate\\Support\\Enumerable\<int, App\\Models\\Product\>, Illuminate\\Support\\LazyCollection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Access to protected property App\\Models\\SupplyOrder\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\SupplyOrder\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 1
+			path: Modules/Admin/app/Http/Controllers/SupplyOrderController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/SupplyOrderController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Ticket model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: Modules/Admin/app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\Request\:\:currentAccessToken\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/AuthController.php
+
+		-
+			message: '#^Match arm comparison between ''banned'' and ''banned'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: Modules/User/app/Http/Controllers/AuthController.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: Modules/User/app/Http/Controllers/ConfigController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: Modules/User/app/Http/Controllers/DebtStatementController.php
+
+		-
+			message: '#^Access to protected property App\\Models\\Order\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Order\>\:\:\$items\.$#'
+			identifier: property.protected
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getDepartment\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isAlbum\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isSubaccount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:requiresPaymentConfirmation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:rushUsedThisMonth\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:storageFolderSlug\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Call to method Illuminate\\Support\\Collection\<int,App\\Models\\OrderItemPhoto\|null\>\:\:isEmpty\(\) will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Comparison operation "\>\=" between int\<1, max\> and 1 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Instanceof between App\\Models\\OrderItemPhoto and App\\Models\\OrderItemPhoto will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Method Modules\\User\\Http\\Controllers\\OrderController\:\:evaluateRecognitionInWindow\(\) should return array\{evaluated\: array\{match\: array\<string, mixed\>\|null, diagnostics\: array\<string, mixed\>\}, shortlist\: Illuminate\\Support\\Collection\<int, App\\Models\\OrderItemPhoto\>, candidate_count\: int\} but returns array\{evaluated\: array\{match\: array\{photo\: App\\Models\\OrderItemPhoto, confidence\: float, needs_manual_review\: bool, match_method\: string\}\|null, diagnostics\: non\-empty\-array\<string, mixed\>\}, shortlist\: Illuminate\\Support\\Collection\<int, App\\Models\\OrderItemPhoto\|null\>, candidate_count\: int\<0, max\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Offset ''candidate_count'' on non\-empty\-array\<string, mixed\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Offset ''image_embedding'' on array\{qr_payloads\: array\<int, string\>, image_fingerprint\: string\|null, image_embedding\: array\<int, float\>, embedding_model\: string\|null, embedding_dimension\: int\|null, width\: int\|null, height\: int\|null, normalized_width\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Offset ''normalized_preview…'' on array\{match\: array\<string, mixed\>\|null, diagnostics\: non\-empty\-array\<string, mixed\>\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Offset ''photo_detected'' on array\{qr_payloads\: array\<int, string\>, image_fingerprint\: string\|null, image_embedding\: array\<int, float\>, embedding_model\: string\|null, embedding_dimension\: int\|null, width\: int\|null, height\: int\|null, normalized_width\: int\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Offset ''query_orientation'' on array\{match\: array\<string, mixed\>\|null, diagnostics\: non\-empty\-array\<string, mixed\>\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\OrderScanItem\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$item of method Modules\\User\\Http\\Controllers\\OrderController\:\:autoConfirmOrderItem\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$item of method Modules\\User\\Http\\Controllers\\OrderController\:\:resolveItemLines\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$order of method App\\Services\\Order\\ProductionStatusSync\:\:walkTo\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$order of method Modules\\User\\Http\\Controllers\\OrderController\:\:applyDeliveryScan\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$order of method Modules\\User\\Http\\Controllers\\OrderController\:\:checkAndAutoConfirmBeforeDeliveryScan\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 3
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$order of method Modules\\User\\Http\\Controllers\\OrderController\:\:deliveryScanResult\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$order of method Modules\\User\\Http\\Controllers\\OrderController\:\:ensureAccountantSyncedAndInvoiced\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#2 \$item of method App\\Services\\OrderRecognitionService\:\:buildGroupQrPayload\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between Carbon\\Carbon and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between Carbon\\Carbon and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\OrderScanItem\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\User\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: Modules/User/app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Wallet\\Transaction\:\:\$day\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Wallet\\Transaction\:\:\$deposit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Wallet\\Transaction\:\:\$spent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:referrals\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/OverviewController.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\Order\\Exceptions\\OrderItemImagesMissingException\:\:errors\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Modules/User/app/Http/Controllers/RetailOrderController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Product\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/User/app/Http/Controllers/RetailOrderController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: Modules/User/app/Http/Controllers/RetailOrderController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:createToken\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: Modules/User/app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: Modules/User/app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: Modules/User/app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{provider\: string, provider_email\: string\|null, linked_at\: string\|null\}, Closure\(App\\Models\\SocialAccount\)\: array\{provider\: string, provider_email\: string\|null, linked_at\: string\|null\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/User/app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Parameter \#2 \$user of method Modules\\User\\Http\\Controllers\\SocialAuthController\:\:linkedEmailMismatch\(\) expects App\\Models\\User\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Modules/User/app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Parameter \#4 \$user of method Modules\\User\\Http\\Controllers\\SocialAuthController\:\:logBlockedSocialLogin\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Modules/User/app/Http/Controllers/SocialAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\Notifications\\UserNotificationService\:\:passwordChanged\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Modules/User/app/Http/Controllers/TeamMemberController.php
+
+		-
+			message: '#^Offset ''original_expendable'' does not exist on array\{finished\: bool, created_at\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Console/Commands/CleanupPublicStorage.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: app/Console/Commands/CleanupPublicStorage.php
+
+		-
+			message: '#^Method App\\Console\\Commands\\FixPhotoBoxQuantity\:\:findShortfalls\(\) should return array\<int, array\{item\: App\\Models\\OrderItem, order\: App\\Models\\Order, printed\: int, charged\: int, delta\: int\}\> but returns list\<array\{item\: App\\Models\\OrderItem, order\: Illuminate\\Database\\Eloquent\\Model, printed\: int, charged\: int\<1, max\>, delta\: int\<1, max\>\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Console/Commands/FixPhotoBoxQuantity.php
+
+		-
+			message: '#^Parameter \#1 \$missingSalesOrder of method App\\Console\\Commands\\ListAccountantBacklog\:\:apply\(\) expects Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Order\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/ListAccountantBacklog.php
+
+		-
+			message: '#^Parameter \#1 \$orders of method App\\Console\\Commands\\ListAccountantBacklog\:\:renderTable\(\) expects Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Order\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Console/Commands/ListAccountantBacklog.php
+
+		-
+			message: '#^Parameter \#1 \$orders of method App\\Console\\Commands\\ListAccountantBacklog\:\:sumAmount\(\) expects Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Order\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Console/Commands/ListAccountantBacklog.php
+
+		-
+			message: '#^Parameter \#2 \$missingInvoice of method App\\Console\\Commands\\ListAccountantBacklog\:\:apply\(\) expects Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Order\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/ListAccountantBacklog.php
+
+		-
+			message: '#^Offset ''from'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Console/Commands/PushCustomersToAccountant.php
+
+		-
+			message: '#^Offset ''to'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Console/Commands/PushCustomersToAccountant.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\Accountant\\CustomerPushService\:\:resolveCode\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Console/Commands/PushCustomersToAccountant.php
+
+		-
+			message: '#^Parameter \#1 \$users of method App\\Services\\Accountant\\CustomerPushService\:\:pushMany\(\) expects Illuminate\\Support\\Enumerable\<int, App\\Models\\User\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/PushCustomersToAccountant.php
+
+		-
+			message: '#^Parameter \#1 \$users of method App\\Services\\Accountant\\CustomerPushService\:\:pushMany\(\) expects Illuminate\\Support\\Enumerable\<int, App\\Models\\User\>, Illuminate\\Support\\LazyCollection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Console/Commands/PushCustomersToAccountant.php
+
+		-
+			message: '#^Parameter \#2 \$user of method App\\Console\\Commands\\PushCustomersToAccountant\:\:previewEmail\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/PushCustomersToAccountant.php
+
+		-
+			message: '#^Offset ''from'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Console/Commands/PushProductsToAccountant.php
+
+		-
+			message: '#^Offset ''to'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Console/Commands/PushProductsToAccountant.php
+
+		-
+			message: '#^Parameter \#1 \$product of method App\\Services\\Accountant\\ProductPushService\:\:resolveCode\(\) expects App\\Models\\Product, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/PushProductsToAccountant.php
+
+		-
+			message: '#^Parameter \#1 \$products of method App\\Services\\Accountant\\ProductPushService\:\:pushMany\(\) expects Illuminate\\Support\\Enumerable\<int, App\\Models\\Product\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/PushProductsToAccountant.php
+
+		-
+			message: '#^Parameter \#1 \$products of method App\\Services\\Accountant\\ProductPushService\:\:pushMany\(\) expects Illuminate\\Support\\Enumerable\<int, App\\Models\\Product\>, Illuminate\\Support\\LazyCollection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Console/Commands/PushProductsToAccountant.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Console/Commands/ReapplyOrderDiscounts.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isAlbum\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/OrderSpecController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Order\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/OrderSpecController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/OrderSpecController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method Illuminate\\Support\\Collection\<\(int\|string\),array\<string, mixed\>\>\:\:concat\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/OrderSpecController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/OrderSpecController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Page model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/PageController.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Http\\Controllers\\SystemAlertController\:\:formatMorningRemindItemName\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Http\\Controllers\\SystemAlertController\:\:formatOrderItemShortName\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Http\\Controllers\\SystemAlertController\:\:resolveItemReminderDepartments\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Parameter \#2 \$item of method App\\Http\\Controllers\\SystemAlertController\:\:isDepartmentReminderWorkDone\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-empty\-string and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>code" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/SystemAlertController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:requiresPaymentConfirmation\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/WorkshopCallbackController.php
+
+		-
+			message: '#^Parameter \#1 \$order of method App\\Http\\Controllers\\WorkshopCallbackController\:\:moveToPrinted\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WorkshopCallbackController.php
+
+		-
+			message: '#^Parameter \#1 \$order of method App\\Http\\Controllers\\WorkshopCallbackController\:\:noteHeldOrderReady\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/WorkshopCallbackController.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\FrameCombo\\CustomerFrameComboResource\:\:totalPhotoCount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/FrameCombo/CustomerFrameComboResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Order\\OrderCollection\:\:relationLoaded\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Order/OrderCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Order\\OrderResource\:\:relationLoaded\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Http/Resources/Order/OrderResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isShipper\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Order/OrderResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\User\\UserResource\:\:effectivePriorityAfterCutoffCustomer\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/User/UserResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\User\\UserResource\:\:effectivePriorityCustomer\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/User/UserResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\User\\UserResource\:\:relationLoaded\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Resources/User/UserResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isSubaccount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/Order/ComposeOrderImagesJob.php
+
+		-
+			message: '#^Offset ''images_placed'' on array\{success\: true, composed_image_url\?\: string, error\?\: string, utilization\?\: float, layout\?\: array\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Jobs/Order/ComposeOrderImagesJob.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Jobs\\Order\\ComposeOrderImagesJob\:\:resolveClientFilename\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/Order/ComposeOrderImagesJob.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Jobs\\Order\\ComposeOrderImagesJob\:\:resolveFaceTypeLabel\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/Order/ComposeOrderImagesJob.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Jobs/Order/ComposeOrderImagesJob.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Jobs/Order/GenerateOrderRecognitionArtifactsJob.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:sum\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: int\<0, max\>\)\|string\|null, Closure\(App\\Models\\OrderItem\)\: int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Jobs/Order/GenerateOrderRecognitionArtifactsJob.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:customSizeInvoiceName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/SyncOrderToAccountantJob.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:frameSetInvoiceName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Jobs/SyncOrderToAccountantJob.php
+
+		-
+			message: '#^Call to an undefined method Psr\\Log\\LoggerInterface\:\:getHandlers\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logging/SanitizeUtf8Tap.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:every\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|Illuminate\\Database\\Eloquent\\Model\|string, Closure\(App\\Models\\OrderItem\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Order.php
+
+		-
+			message: '#^Right side of \|\| is always true\.$#'
+			identifier: booleanOr.rightAlwaysTrue
+			count: 1
+			path: app/Models/Order.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Illuminate\\Database\\Eloquent\\Model\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Match arm comparison between ''bool'' and ''bool'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Providers/AccountantSyncSettingsServiceProvider.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\ConnectionInterface\:\:getDriverName\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\ConnectionInterface\:\:getPdo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addresses\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Accountant/CustomerPushService.php
+
+		-
+			message: '#^Offset ''from'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Accountant/CustomerPushService.php
+
+		-
+			message: '#^Offset ''to'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Accountant/CustomerPushService.php
+
+		-
+			message: '#^Instanceof between App\\Models\\Product and App\\Models\\Product will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Services/Accountant/ProductPushService.php
+
+		-
+			message: '#^Offset ''from'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Accountant/ProductPushService.php
+
+		-
+			message: '#^Offset ''to'' on array\{from\: string, to\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Accountant/ProductPushService.php
+
+		-
+			message: '#^Parameter \#1 \$products of method App\\Services\\Accountant\\ProductPushService\:\:pushMany\(\) expects Illuminate\\Support\\Enumerable\<int, App\\Models\\Product\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Accountant/ProductPushService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int\<0, max\> and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Services/Accountant/ProductPushService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/ActivityService.php
+
+		-
+			message: '#^Instanceof between App\\Models\\CustomerProductDiscount and App\\Models\\CustomerProductDiscount will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Services/CustomerDiscount/ExportDiscountWorkbookService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<int, bool\|string\|null\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/CustomerDiscount/ImportDiscountWorkbookService.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, ''''\|numeric\-string, numeric\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/DriveIntake/FolderCatalogDictionary.php
+
+		-
+			message: '#^Offset 5 on array\{non\-falsy\-string, '''', '''', '''', '''', non\-falsy\-string, non\-empty\-string, non\-falsy\-string&numeric\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/DriveIntake/FolderCatalogDictionary.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/DriveIntake/FolderNameParser.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Services/DriveIntake/FolderNameParser.php
+
+		-
+			message: '#^Offset ''album_lining'' on array\{url\: string, width_cm\: float, height_cm\: float, photo_code\?\: string, group_qr_payload\?\: string, face_type\?\: string, copies\?\: int\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/ImageComposerService.php
+
+		-
+			message: '#^Offset ''client_filename'' on array\{url\: string, width_cm\: float, height_cm\: float, photo_code\?\: string, group_qr_payload\?\: string, face_type\?\: string, copies\?\: int\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/ImageComposerService.php
+
+		-
+			message: '#^Offset ''client_folder'' on array\{url\: string, width_cm\: float, height_cm\: float, photo_code\?\: string, group_qr_payload\?\: string, face_type\?\: string, copies\?\: int\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/ImageComposerService.php
+
+		-
+			message: '#^Offset ''product_name'' on array\{url\: string, width_cm\: float, height_cm\: float, photo_code\?\: string, group_qr_payload\?\: string, face_type\?\: string, copies\?\: int\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/ImageComposerService.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Services/Material/FrameCuttingService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isSubaccount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 3
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Material\\FrameCuttingService\:\:resolveFrameProfile\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:getItemPhotoCount\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 9
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:isItemExplicitLab\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:isStandeeAnyItem\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:isStandeeConsumptionItem\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:resolveBoxCategory\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#1 \$item of static method App\\Services\\Material\\MaterialConsumptionService\:\:calculateActualPhotoCount\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#2 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:calculateRuleUsage\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#2 \$item of static method App\\Services\\Material\\MaterialConsumptionService\:\:calculateSubItemActualPhotoCount\(\) expects App\\Models\\OrderItem\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 6
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#4 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:accumulateKinhDemand\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#4 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:accumulateLedDemand\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Parameter \#4 \$item of method App\\Services\\Material\\MaterialConsumptionService\:\:accumulateStandeeDemand\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Material/MaterialConsumptionService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Offset ''sort_order'' on array\{material_id\: mixed, material_code\: mixed, material_name\: mixed, category\: mixed, unit\: mixed, current_stock\: float, sort_order\: int, total_consumed\: float\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<array\{category\: ''khung_al''\|''khung_lt''\|''khung_q''\|''khung_t''\|''khung_vien'', category_code\: ''khung_al''\|''khung_lt''\|''khung_q''\|''khung_t''\|''khung_vien'', group_code\: ''khung_al''\|''khung_lt''\|''khung_q''\|''khung_t''\|''khung_vien'', category_name\: ''Khung AL''\|''Khung LT''\|''Khung Q''\|''Khung T''\|''Khung Viền / 4K'', group_name\: ''Khung AL''\|''Khung LT''\|''Khung Q''\|''Khung T''\|''Khung Viền / 4K'', sort_order\: 1\|2\|3\|4\|5, total_frames\: int, total_meters\: float, \.\.\.\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PrecutFrame\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Parameter \#1 \$order of method App\\Services\\Material\\MaterialConsumptionService\:\:isOrderLabMachine\(\) expects App\\Models\\Order, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 8
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Material/MaterialService.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Services\\Notifications\\UserNotificationService\:\:notify\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Services/Notifications/UserNotificationService.php
+
+		-
+			message: '#^Parameter \#1 \$current of method App\\Services\\Order\\AdminOrderEditService\:\:rowChanged\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/AdminOrderEditService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Order\\AdminOrderEditService\:\:referencedPaths\(\) expects App\\Models\\OrderItem\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/AdminOrderEditService.php
+
+		-
+			message: '#^Parameter \#1 \$item of method App\\Services\\Order\\AdminOrderEditService\:\:snapshotOf\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Order/AdminOrderEditService.php
+
+		-
+			message: '#^Parameter \#2 \$existing of method App\\Services\\Order\\AdminOrderEditService\:\:validateRows\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\OrderItem\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/AdminOrderEditService.php
+
+		-
+			message: '#^Parameter \#3 \$existing of method App\\Services\\Order\\AdminOrderEditService\:\:planWrites\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\OrderItem\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/AdminOrderEditService.php
+
+		-
+			message: '#^Parameter &\$consumedSources by\-ref type of method App\\Services\\Order\\AdminOrderEditService\:\:apply\(\) expects array\<int, string\>, array given\.$#'
+			identifier: parameterByRef.type
+			count: 1
+			path: app/Services/Order/AdminOrderEditService.php
+
+		-
+			message: '#^Offset ''code'' on non\-empty\-array\<mixed, mixed\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Order/CounterPrintNoteService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addresses\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 5
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Offset ''extra_image_price'' on array\{width_cm\: float\|int, height_cm\: float\|int, quantity\: int, product_id\: mixed, name\: mixed, included_quantity\: int, included_total\: int, uploaded_quantity\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Offset ''price'' on array\{width_cm\: int\<0, max\>, height_cm\: int\<0, max\>, quantity\: int\<0, max\>, extra_image_price\: int\<0, max\>, product_id\: int\<0, max\>, name\: string, price\: int\<0, max\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Offset ''uploaded_quantity'' on array\{width_cm\: float\|int, height_cm\: float\|int, quantity\: int, product_id\: mixed, name\: mixed, included_quantity\: int, included_total\: int, uploaded_quantity\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\CustomerPolicy\:\:for\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Parameter \#2 \$customer of method App\\Services\\Order\\OrderCreationService\:\:resolveOrderItemsForPricing\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>province" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Order/OrderCreationService.php
+
+		-
+			message: '#^Offset ''message'' on array\{ok\: bool, message\: string, rows\?\: array\<int, mixed\>, totals\?\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Order/OrderItemsUpdateService.php
+
+		-
+			message: '#^Offset ''ok'' on array\{ok\: bool, message\: string, rows\?\: array\<int, mixed\>, totals\?\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Order/OrderItemsUpdateService.php
+
+		-
+			message: '#^Offset 0 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Order/OrderItemsUpdateService.php
+
+		-
+			message: '#^Offset 1 on array\{0\: int\<1, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Order/OrderItemsUpdateService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\OrderItem\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/OrderItemsUpdateService.php
+
+		-
+			message: '#^Parameter \#2 \$existing of method App\\Services\\Order\\OrderItemsUpdateService\:\:validateAspectRatioForChangedItems\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\OrderItem\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/OrderItemsUpdateService.php
+
+		-
+			message: '#^Parameter \#4 \$owner of method App\\Services\\Order\\AdminOrderEditService\:\:apply\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Order/OrderItemsUpdateService.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Services/Order/PriorityCustomerService.php
+
+		-
+			message: '#^Method App\\Services\\Order\\PriorityCustomerService\:\:getActivePriorityData\(\) should return array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, always_user_ids\: array\<int, int\>, always_keywords\: array\<int, string\>, cutoff_hour\: int\} but returns array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, cutoff_hour\: int\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Order/PriorityCustomerService.php
+
+		-
+			message: '#^Offset ''always_keywords'' on array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, always_user_ids\: array\<int, int\>, always_keywords\: array\<int, string\>, cutoff_hour\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Order/PriorityCustomerService.php
+
+		-
+			message: '#^Offset ''always_user_ids'' on array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, always_user_ids\: array\<int, int\>, always_keywords\: array\<int, string\>, cutoff_hour\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Order/PriorityCustomerService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<non\-falsy\-string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: app/Services/Order/PriorityCustomerService.php
+
+		-
+			message: '#^Offset ''confidence'' on array\{photo\: App\\Models\\OrderItemPhoto, confidence\: float, hash_score\: float\|null, embedding_score\: float\|null, raw_embedding_score\: float\|null, siglip_score\: float\|null, match_method\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/OrderRecognitionService.php
+
+		-
+			message: '#^Offset ''match_method'' on array\{photo\: App\\Models\\OrderItemPhoto, confidence\: float, hash_score\: float\|null, embedding_score\: float\|null, raw_embedding_score\: float\|null, siglip_score\: float\|null, match_method\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/OrderRecognitionService.php
+
+		-
+			message: '#^Offset 0 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/OrderRecognitionService.php
+
+		-
+			message: '#^Offset 1 on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/OrderRecognitionService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: app/Services/OrderRecognitionService.php
+
+		-
+			message: '#^Method App\\Services\\ProductCatalog\\ExportProductWorkbookService\:\:stringifyDisplaySizes\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Services/ProductCatalog/ExportProductWorkbookService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<int, bool\|string\|null\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: app/Services/ProductCatalog/ImportProductWorkbookService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/ProductCatalog/ProductAiCommandService.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Services/ProductCatalog/ProductAiCommandService.php
+
+		-
+			message: '#^Variable \$drafts in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Services/ProductCatalog/ProductAiCommandService.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Services/SuperAdmin/SystemControlCommandService.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, string, non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/SuperAdmin/SystemControlCommandService.php
+
+		-
+			message: '#^Offset 1 on array\{string, int\<\-1, max\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/SuperAdmin/SystemControlCommandService.php
+
+		-
+			message: '#^Parameter \#1 \$item of static method App\\Services\\Material\\MaterialConsumptionService\:\:calculateActualPhotoCount\(\) expects App\\Models\\OrderItem, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/SuperAdmin/SystemControlCommandService.php
+
+		-
+			message: '#^Parameter \#2 \$item of static method App\\Services\\Material\\MaterialConsumptionService\:\:calculateSubItemActualPhotoCount\(\) expects App\\Models\\OrderItem\|null, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SuperAdmin/SystemControlCommandService.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 7
+			path: app/Services/SuperAdmin/SystemControlCommandService.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Support/CustomPhotoConfig.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Support/CustomPhotoConfig.php
+
+		-
+			message: '#^Parameter \#1 \$array of function end is passed by reference, so it expects variables only\.$#'
+			identifier: argument.byRef
+			count: 1
+			path: app/Support/CustomPhotoConfig.php
+
+		-
+			message: '#^Call to function is_numeric\(\) with float will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Support/CustomerPolicy.php
+
+		-
+			message: '#^Parameter \#1 \$owner of class App\\Support\\CustomerPolicy constructor expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/CustomerPolicy.php
+
+		-
+			message: '#^Offset ''enabled'' on array\{enabled\: bool, price_adjustment_percent\: float, qr_image_url\: string\|null, bank_name\: string, bank_code\: string, bank_account_number\: string, bank_account_name\: string, updated_at\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Support/RetailChannelConfig.php
+
+		-
+			message: '#^Offset ''price_adjustment…'' on array\{enabled\: bool, price_adjustment_percent\: float, qr_image_url\: string\|null, bank_name\: string, bank_code\: string, bank_account_number\: string, bank_account_name\: string, updated_at\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Support/RetailChannelConfig.php
+
+		-
+			message: '#^Offset 2 on array\{0\: int\<1, max\>, 1\: int\<1, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Support/RetailChannelConfig.php
+
+		-
+			message: '#^Offset ''version'' on array\{password_hash\: string\|null, updated_at\?\: string\|null, updated_by\?\: string\|null, version\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/Support/RevenueSecurityGuard.php
+
+		-
+			message: '#^Property App\\Support\\SimpleXlsxWriter\:\:\$columnCount is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Support/SimpleXlsxWriter.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Schema\\IndexDefinition\:\:comment\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: database/migrations/2025_03_30_181302_create_permissions_table.php
+
+		-
+			message: '#^Access to undefined constant App\\Models\\Material\:\:CATEGORY_ACCESSORY\.$#'
+			identifier: classConstant.notFound
+			count: 1
+			path: database/seeders/MaterialSeeder.php
+
+		-
+			message: '#^Access to undefined constant App\\Models\\Material\:\:CATEGORY_FRAME\.$#'
+			identifier: classConstant.notFound
+			count: 1
+			path: database/seeders/MaterialSeeder.php
+
+		-
+			message: '#^Access to undefined constant App\\Models\\Material\:\:CATEGORY_MEKA\.$#'
+			identifier: classConstant.notFound
+			count: 1
+			path: database/seeders/MaterialSeeder.php
+
+		-
+			message: '#^Access to undefined constant App\\Models\\Material\:\:CATEGORY_WOOD\.$#'
+			identifier: classConstant.notFound
+			count: 1
+			path: database/seeders/MaterialSeeder.php
+
+		-
+			message: '#^Offset ''15x21''\|''20x20''\|''20x30''\|''25x25''\|''25x35''\|''25x38''\|''30x30''\|''30x40''\|''30x45''\|''35x35''\|''35x50''\|''38x38'' on array\{''15x21''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 21000, ''Bìa tạp chí, Bìa da logo inox''\: 20000, ''Thay ảnh, thêm tờ''\: 20000\}, ''20x20''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 35000, ''Bìa tạp chí, Bìa da logo inox''\: 30000, ''Thay ảnh, thêm tờ''\: 25000\}, ''20x30''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 55000, ''Bìa tạp chí, Bìa da logo inox''\: 30000, ''Bìa da dập logo \(Mã LG\)''\: 30000, ''Hộp đựng AB cao cấp''\: 120000, ''Thay ảnh, thêm tờ''\: 35000\}, ''25x25''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 55000, ''Bìa tạp chí, Bìa da logo inox''\: 30000, ''Bìa da dập logo \(Mã LG\)''\: 30000, ''Hộp đựng AB cao cấp''\: 120000, ''Thay ảnh, thêm tờ''\: 35000\}, ''25x35''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 65000, ''Bìa tạp chí, Bìa da logo inox''\: 35000, ''Bìa da dập logo \(Mã LG\)''\: 35000, ''Hộp đựng AB cao cấp''\: 120000, ''Thay ảnh, thêm tờ''\: 40000\}, ''25x38''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 65000, ''Bìa tạp chí, Bìa da logo inox''\: 35000, ''Bìa da dập logo \(Mã LG\)''\: 35000, ''Hộp đựng AB cao cấp''\: 120000, ''Thay ảnh, thêm tờ''\: 40000\}, ''30x30''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 65000, ''Bìa tạp chí, Bìa da logo inox''\: 35000, ''Bìa da dập logo \(Mã LG\)''\: 35000, ''Hộp đựng AB cao cấp''\: 120000, ''Thay ảnh, thêm tờ''\: 40000\}, ''30x40''\: array\{''Bìa Meka Tràn, In chữ trên Da''\: 80000, ''Bìa tạp chí, Bìa da logo inox''\: 50000, ''Bìa da dập logo \(Mã LG\)''\: 50000, ''Hộp đựng AB cao cấp''\: 180000, ''Thay ảnh, thêm tờ''\: 60000\}, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: database/seeders/data/print_catalogs.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, \.\.\.\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: database/seeders/data/print_catalogs.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}, array\{size_code\: string, face_code\: string\|null, frame_group_code\: string\|null, frame_series_code\: string\|null, variant_code\: string\|null, item_code\: string\|null, data_code\: null, price\: int, \.\.\.\}\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: database/seeders/data/print_catalogs.php

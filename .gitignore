@@ -1,0 +1,98 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/app/private/google/*.json
+!/storage/app/private/google/.gitkeep
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/pail
+# Firebase credentials (SECRET — không bao giờ commit)
+/storage/app/firebase/
+/google-services.json
+/GoogleService-Info.plist
+*firebase-adminsdk*.json
+/vendor
+# Yarn: `install-state.gz` là cache sinh lại được, đừng commit (165 KB rác mỗi lần
+# `yarn install` đổi). Giữ patches/plugins/releases/versions vì đó là mã nguồn thật.
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Server & aaPanel configs
+.htaccess
+.user.ini
+.well-known/
+
+# Python Virtual Environments & Caches
+.venv/
+__pycache__/
+*.pyc
+
+# IDEs & Tools
+postman/
+
+# CodeGraph local index
+.codegraph/
+
+
+# File sao lưu tay khi sửa nóng trên server — không đưa lên repo
+*.bak-*
+
+# File dữ liệu vụn dán tay, không thuộc mã nguồn
+/script user.csv
+/scripts\ 
+
+# Sao lưu dữ liệu do lệnh artisan sinh ra — có dữ liệu khách, KHÔNG đưa vào git.
+/storage/app/backups/
+.claude/
+
+# Bản sao tay khi sửa nóng và dữ liệu runtime trên server — không đưa vào git
+*.bak
+*.bak_*
+*~
+*.origin_*
+/storage/backups/
+/storage/app/*.json
+/storage/app/mobile_ops_backups/
+/storage/app/order_pause_snapshots/
+/storage/app/private/mobile_ops_inspections/
+# Cầu nối eHoaDon đang giữ token cứng — chuyển token sang .env rồi mới commit
+/public/ehoadon_bridge.php
+
+# Never commit: env files, keys, dumps
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*.sql
+*.sql.gz
+*.dump
+
+# Client price list (storage content)
+/storage/app/seed/

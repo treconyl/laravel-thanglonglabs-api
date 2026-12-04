@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Opt-in Postgres lane: only tests/Pgsql, against a THROW-AWAY database whose name ends in `_test`
+     (tests/TestCase.php refuses anything else). Same safety envs as phpunit.xml. Run inside the Docker stack:
+       docker compose exec postgres createdb -U postgres -O api api_test
+       docker compose exec api vendor/bin/pest -c phpunit.pgsql.xml
+       docker compose exec postgres dropdb -U postgres api_test -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Pgsql">
+            <directory>tests/Pgsql</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- MỌI dòng dưới đây đều phải có force="true": không có nó thì biến môi trường sẵn
+             trong shell sẽ THẮNG (ví dụ ai đó `export $(cat .env)` rồi chạy test), và bộ test
+             bắn thẳng ra hạ tầng thật — QUEUE_CONNECTION rơi về redis là job vào queue thật,
+             MAIL_MAILER rơi về smtp là gửi mail thật cho khách. -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <!-- Log test ghi ra logs/testing-*.log, không trộn vào log production. -->
+        <env name="LOG_CHANNEL" value="testing" force="true"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
+        <env name="BCRYPT_ROUNDS" value="4" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="api_test" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <!-- Tắt FCM khi test: QUEUE_CONNECTION=sync nên observer (Order/Message) sẽ chạy
+             job push NGAY trong test. Nếu còn credential, test sẽ gọi HTTP thật lên Google
+             và FcmService xoá token "chết" khỏi DB test. Để rỗng => isConfigured()=false => no-op. -->
+        <env name="FCM_CREDENTIALS" value="" force="true"/>
+        <!-- Tắt đồng bộ kế toán khi test — BẮT BUỘC, đã từng ghi rác vào DB THẬT.
+             QUEUE_CONNECTION=sync nên OrderObserver bắn OrderStatusChanged và
+             SyncOrderToAccountantJob / CreateAccountantInvoiceJob chạy NGAY trong test.
+             Test nào đưa đơn tới `checked` mà không Http::fake() sẽ POST thật lên
+             the production accountant /api/order-sync (token thật trong .env)
+             và tạo chứng từ rác trong sổ kế toán production.
+             Chốt sqlite :memory: KHÔNG cứu được vì rò rỉ đi qua HTTP, không qua DB.
+             Các test đồng bộ chuyên biệt tự `Config::set(...enabled, true)` + `Http::fake()`
+             nên vẫn chạy đủ; endpoint trỏ localhost là lớp chặn thứ hai. -->
+        <env name="ACCOUNTANT_SYNC_ENABLED" value="false" force="true"/>
+        <env name="ACCOUNTANT_SYNC_ENDPOINT" value="http://127.0.0.1:8010/api/order-sync" force="true"/>
+        <env name="ACCOUNTANT_INVOICE_ENDPOINT" value="http://127.0.0.1:8010/api/order-invoice" force="true"/>
+        <env name="ACCOUNTANT_SYNC_TOKEN" value="testing-token-not-real" force="true"/>
+        <!-- Chặn test gọi GPT thật: QUEUE_CONNECTION=sync nên GenerateAiReplyJob chạy
+             NGAY trong test. Key rỗng => OpenAiChatClient::resolveConfig() trả null => no-op.
+             Test AI tự seed setting field + Http::fake() nên vẫn chạy đủ. -->
+        <env name="OPENAI_API_KEY" value="" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <env name="PULSE_ENABLED" value="false" force="true"/>
+        <env name="TELESCOPE_ENABLED" value="false" force="true"/>
+        <env name="NIGHTWATCH_ENABLED" value="false" force="true"/>
+        <env name="RECOGNITION_SERVICE_URL" value="http://127.0.0.1:8011" force="true"/>
+        <env name="WORKSHOP_URL" value="http://127.0.0.1:8005" force="true"/>
+        <!-- Tắt máy in phiếu khi test — BẮT BUỘC. PrintOrderReceiptJob chạy NGAY trong test
+             (QUEUE_CONNECTION=sync, StartOrderProcessingJob và OrderController đều dispatch),
+             mà WindowsPrintConnector gọi `smbclient` qua SHELL: Http::preventStrayRequests()
+             không thấy gì để chặn. Ngày 03/09 bộ test đã bắn 156 lệnh smbclient thật ra hạ
+             tầng xưởng, thoát nạn chỉ vì máy in vốn đã hỏng sẵn.
+             force="true" để shell có lỡ `export $(cat .env)` cũng không bật lại được. -->
+        <env name="WORKSHOP_PRINTER_ENABLED" value="false" force="true"/>
+        <!-- Neutral brand fixtures: no real client name or domain in tests. -->
+        <env name="BRAND_NAME" value="Acme Studio" force="true"/>
+        <env name="BRAND_SHORT" value="AS" force="true"/>
+        <env name="BRAND_EMAIL_DOMAIN" value="example.test" force="true"/>
+        <env name="INHOUSE_PARTNER_NAME" value="ACME INHOUSE LAB" force="true"/>
+        <env name="INHOUSE_USER_EMAIL" value="inhouse@example.test" force="true"/>
+        <env name="PAYMENT_NOTE_PREFIX" value="ACME" force="true"/>
+        <env name="MOBILE_APP_UA_PREFIX" value="MobileApp/" force="true"/>
+        <env name="ACCOUNTANT_URL" value="https://accountant.example.test" force="true"/>
+        <env name="ADMIN_URL" value="https://admin.example.test" force="true"/>
+        <env name="FRONTEND_URL" value="https://app.example.test" force="true"/>
+    </php>
+</phpunit>
