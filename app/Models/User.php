@@ -206,7 +206,9 @@ class User extends Authenticatable
     /** Profile address used when an order has none of its own; carrier entries never count. */
     public function defaultHomeAddress(): ?Address
     {
-        return $this->addresses->where('address_type', '!=', 'carrier')->sortByDesc('is_default')->first();
+        $address = $this->addresses->where('address_type', '!=', 'carrier')->sortByDesc('is_default')->first();
+
+        return $address instanceof Address ? $address : null;
     }
 
     public function orders(): HasMany

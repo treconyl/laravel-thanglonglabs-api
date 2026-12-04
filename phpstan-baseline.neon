@@ -295,12 +295,6 @@ parameters:
 			path: Modules/User/app/Http/Controllers/DebtStatementController.php
 
 		-
-			message: '#^Access to protected property App\\Models\\Order\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Order\>\:\:\$items\.$#'
-			identifier: property.protected
-			count: 1
-			path: Modules/User/app/Http/Controllers/OrderController.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getDepartment\(\)\.$#'
 			identifier: method.notFound
 			count: 1

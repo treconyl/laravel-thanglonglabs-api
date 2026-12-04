@@ -34,7 +34,9 @@ class BackfillOrderShopInfo extends Command
             ->whereHas('user', fn ($query) => $query->whereNotNull('parent_user_id'))
             ->where(function ($query) {
                 $query->whereNull('shop_name')->orWhere('shop_name', '')
-                    ->orWhereNull('delivery_address')->orWhere('delivery_address', '')
+                    ->orWhere(fn ($noAddress) => $noAddress
+                        ->where(fn ($line) => $line->whereNull('address_line')->orWhere('address_line', ''))
+                        ->where(fn ($province) => $province->whereNull('province')->orWhere('province', '')))
                     ->orWhereNull('customer_name')->orWhere('customer_name', '');
             })
             ->chunkById(200, function ($orders) use (&$updated, &$scanned, $dryRun) {
@@ -70,13 +72,6 @@ class BackfillOrderShopInfo extends Command
                         }
                         if (blank($order->postal_code) && filled($address->postal_code)) {
                             $changes['postal_code'] = $address->postal_code;
-                        }
-
-                        $formatted = collect([$address->address_line, $address->province])
-                            ->filter()
-                            ->implode(', ');
-                        if (blank($order->delivery_address) && filled($formatted)) {
-                            $changes['delivery_address'] = $formatted;
                         }
                     }
 

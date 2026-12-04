@@ -696,6 +696,14 @@ class Order extends Model
             && ! str_contains($reason, self::PAUSED_SYNCING_MARKER);
     }
 
+    /** The shop owner's profile address: what `addressSource()` falls back to. */
+    public function ownerHomeAddress(): ?Address
+    {
+        $owner = $this->user?->parentAccount ?? $this->user;
+
+        return $owner instanceof User ? $owner->defaultHomeAddress() : null;
+    }
+
     /**
      * Where the delivery address comes from: the order's own wins as one unit; the profile's
      * address is used only when the order has neither line nor province. Never mix the two.
@@ -756,7 +764,7 @@ class Order extends Model
         }
 
         if ($this->relationLoaded('items')) {
-            return $this->items->contains(fn (OrderItem $item) => $item->print_confirmed_by !== null
+            return $this->items->contains(fn ($item) => $item->print_confirmed_by !== null
                 || in_array($item->status, self::GHEP_KHUNG_ITEM_STATUSES, true));
         }
 
@@ -773,7 +781,7 @@ class Order extends Model
     /**
      * SQL twin of the item check in `hasItemInGhepKhung()`, for `withExists`.
      *
-     * @param  Builder<OrderItem>|\Illuminate\Database\Query\Builder  $query
+     * @param  Builder<covariant Model>|\Illuminate\Database\Query\Builder  $query
      */
     public static function whereItemInGhepKhung($query): void
     {

@@ -237,7 +237,7 @@ it('backfills empty shop and address on old staff orders from the owner', functi
     $order->refresh();
     expect($order->shop_name)->toBe('Studio Example');
     expect($order->customer_name)->toBe('Chu Cua Hang');
-    expect($order->delivery_address)->toBe('12 Nguyen Hue, Ho Chi Minh');
+    expect($order->delivery_address)->toBeNull();
     expect($order->address_line)->toBe('12 Nguyen Hue');
     expect($order->province)->toBe('Ho Chi Minh');
 });

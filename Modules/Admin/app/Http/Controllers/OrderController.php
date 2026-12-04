@@ -2153,10 +2153,9 @@ class OrderController extends Controller
             if ($request->has('address_line')) {
                 $addressLine = trim((string) $request->input('address_line'));
                 $order->address_line = $addressLine !== '' ? $addressLine : null;
-                if ($request->has('province')) {
-                    $province = trim((string) $request->input('province'));
-                    $order->province = $province !== '' ? $province : null;
-                }
+                // The pair is one unit: a new line never keeps the previous province.
+                $province = trim((string) $request->input('province'));
+                $order->province = $province !== '' ? $province : null;
 
                 // Tự động ghi nhớ vào sổ địa chỉ khách hàng trên Admin
                 $ownerId = $order->user?->parent_user_id ?: $order->user_id;

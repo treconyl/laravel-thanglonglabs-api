@@ -276,7 +276,7 @@ class OrderController extends Controller
         // Đơn của nhân viên sub-account lấy MST của CHỦ SHOP — pháp nhân nằm ở đó.
         $orderUser = $order->user;
         $customerTaxCode = ($orderUser?->parentAccount ?? $orderUser)?->tax_code;
-        $customerAddress = $this->buildInvoiceCustomerAddress($order, $orderUser);
+        $customerAddress = $this->buildInvoiceCustomerAddress($order);
 
         // "Tên lô hàng" trên hoá đơn = tên cô dâu & chú rể khách nhập lúc tạo đơn.
         // Đơn cũ chưa có `couple_name` thì ghép lại từ groom/bride (giống OrderResource).
@@ -388,9 +388,9 @@ class OrderController extends Controller
      * when both are empty. `delivery_address` is the carrier field, never part of this.
      * The line often already ends with the province, so it is printed only once.
      */
-    private function buildInvoiceCustomerAddress(Order $order, ?User $orderUser): string
+    private function buildInvoiceCustomerAddress(Order $order): string
     {
-        $source = $order->addressSource(($orderUser?->parentAccount ?? $orderUser)?->defaultHomeAddress());
+        $source = $order->addressSource($order->ownerHomeAddress());
 
         $line = rtrim(trim((string) $source?->address_line), ', ');
         $province = trim((string) $source?->province);

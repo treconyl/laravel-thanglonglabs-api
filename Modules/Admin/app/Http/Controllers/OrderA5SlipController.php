@@ -3,7 +3,6 @@
 namespace Modules\Admin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Address;
 use App\Models\Order;
 use App\Models\OrderA5PrintLog;
 use App\Models\User;
@@ -164,30 +163,11 @@ class OrderA5SlipController extends Controller
             ? get_setting_from_cache('a5_printer_name', env('A5_PRINTER_NAME', 'A5-QUAY'))
             : env('A5_PRINTER_NAME', 'A5-QUAY');
 
-        $userAddress = null;
-        if ($order->user_id) {
-            $userAddress = Address::where('user_id', $order->user_id)
-                ->where(function ($q) {
-                    $q->whereNull('address_type')->orWhere('address_type', '!=', 'carrier');
-                })
-                ->where('is_default', true)
-                ->first();
+        $userAddress = $order->ownerHomeAddress();
 
-            if (! $userAddress) {
-                $userAddress = Address::where('user_id', $order->user_id)
-                    ->where(function ($q) {
-                        $q->whereNull('address_type')->orWhere('address_type', '!=', 'carrier');
-                    })
-                    ->orderByDesc('id')
-                    ->first();
-            }
-        }
-
-        // Tên khách: Lấy từ mục "Người nhận" trong Danh sách địa chỉ giao nhận (ảnh chuẩn)
-        $customerName = trim($userAddress?->name ?? '') ?: ($order->delivery_name ?: ($order->customer_name ?: ($order->shop_name ?: 'Chưa có tên')));
-
-        // Số điện thoại: Lấy từ mục "Số điện thoại nhận" trong Danh sách địa chỉ giao nhận
-        $customerPhone = trim($userAddress?->phone ?? '') ?: ($order->delivery_phone ?: ($order->customer_phone ?: 'Chưa có số điện thoại'));
+        // Recipient: the order's own first, the shop owner's profile address only as a fallback.
+        $customerName = trim((string) $order->delivery_name) ?: (trim((string) $userAddress?->name) ?: ($order->customer_name ?: ($order->shop_name ?: 'Chưa có tên')));
+        $customerPhone = trim((string) $order->delivery_phone) ?: (trim((string) $userAddress?->phone) ?: ($order->customer_phone ?: 'Chưa có số điện thoại'));
 
         // The order's address wins; the profile list is the fallback. Never use
         // order->delivery_address here: that field is the carrier / bus number.

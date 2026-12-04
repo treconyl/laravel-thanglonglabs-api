@@ -50,6 +50,8 @@ it('never mixes the order address with the default address', function (?string $
     'line only' => ['15 Bach Dang, Da Nang', null, ['15 Bach Dang, Da Nang', null]],
     'province only' => [null, 'Đà Nẵng', [null, 'Đà Nẵng']],
     'both empty' => [null, null, ['1 Le Loi', 'Thành phố Hồ Chí Minh']],
+    'blank line is no address' => ['   ', null, ['1 Le Loi', 'Thành phố Hồ Chí Minh']],
+    'blank line is not shown' => ['   ', 'Đà Nẵng', [null, 'Đà Nẵng']],
 ]);
 
 /** Owner with a default home address, plus a carrier entry that must never act as an address. */
@@ -60,6 +62,7 @@ function addressOwner(): User
         Address::query()->create([
             'user_id' => $owner->id,
             'name' => 'Home',
+            'phone' => '0900000009',
             'address_type' => $type,
             'address_line' => $line,
             'province' => $province,
@@ -68,6 +71,14 @@ function addressOwner(): User
     }
 
     return $owner;
+}
+
+function addressAdmin(): User
+{
+    $admin = User::factory()->create(['username' => 'addr-admin', 'is_staff' => User::IS_STAFF, 'status' => User::ACTIVE]);
+    $admin->roles()->attach(Role::query()->firstOrCreate(['name' => User::ROLE_SUPER_ADMIN], ['description' => 't'])->id);
+
+    return $admin;
 }
 
 /** @param array<string, mixed> $attributes */
@@ -91,14 +102,27 @@ dataset('order address', [
 
 it('prints the winning address on the A5 slip', function (?string $line, ?string $province, string $expected) {
     $order = addressOrder(addressOwner(), ['address_line' => $line, 'province' => $province]);
-    $admin = User::factory()->create(['username' => 'addr-admin', 'is_staff' => User::IS_STAFF, 'status' => User::ACTIVE]);
-    $admin->roles()->attach(Role::query()->firstOrCreate(['name' => User::ROLE_SUPER_ADMIN], ['description' => 't'])->id);
-    Sanctum::actingAs($admin);
+    Sanctum::actingAs(addressAdmin());
 
     $this->getJson("/api/v1/admin/orders/{$order->id}/a5-slips/history")
         ->assertOk()
         ->assertJsonPath('result.customer_address', $expected);
 })->with('order address');
+
+it('takes the A5 recipient from the order first, then the shop owner profile', function (?string $name, ?string $phone, array $expected) {
+    $staff = User::factory()->create(['username' => 'addr-staff', 'parent_user_id' => addressOwner()->id]);
+    $order = addressOrder($staff, ['delivery_name' => $name, 'delivery_phone' => $phone, 'customer_name' => 'Buyer', 'customer_phone' => '0900000001']);
+    Sanctum::actingAs(addressAdmin());
+
+    $this->getJson("/api/v1/admin/orders/{$order->id}/a5-slips/history")
+        ->assertOk()
+        ->assertJsonPath('result.customer_name', $expected[0])
+        ->assertJsonPath('result.customer_phone', $expected[1])
+        ->assertJsonPath('result.customer_address', '1 Le Loi, Thành phố Hồ Chí Minh');
+})->with([
+    'on the order' => ['Receiver', '0911111111', ['Receiver', '0911111111']],
+    'not on the order' => [null, null, ['Home', '0900000009']],
+]);
 
 it('sends the winning address to the workshop slip', function (?string $line, ?string $province, string $expected) {
     config(['services.workshop.callback_token' => 'addr-token']);
@@ -151,15 +175,13 @@ it('backfills the owner address only into an order that has none', function (?st
 })->with([
     'line only' => ['15 Bach Dang', null, ['15 Bach Dang', null, null]],
     'province only' => [null, 'Đà Nẵng', [null, 'Đà Nẵng', null]],
-    'both empty, carrier entry skipped' => [null, null, ['1 Le Loi', 'Thành phố Hồ Chí Minh', '1 Le Loi, Thành phố Hồ Chí Minh']],
+    'both empty, carrier entry skipped' => [null, null, ['1 Le Loi', 'Thành phố Hồ Chí Minh', null]],
 ]);
 
 it('does not keep the old province in the address book on an admin address edit', function () {
     $owner = addressOwner();
     $order = addressOrder($owner, ['address_line' => null, 'province' => null]);
-    $admin = User::factory()->create(['username' => 'addr-admin', 'is_staff' => User::IS_STAFF, 'status' => User::ACTIVE]);
-    $admin->roles()->attach(Role::query()->firstOrCreate(['name' => User::ROLE_SUPER_ADMIN], ['description' => 't'])->id);
-    Sanctum::actingAs($admin);
+    Sanctum::actingAs(addressAdmin());
 
     $this->postJson("/api/v1/admin/orders/{$order->id}/delivery-info", ['address_line' => '15 Bach Dang', 'province' => ''])
         ->assertOk()
@@ -167,4 +189,25 @@ it('does not keep the old province in the address book on an admin address edit'
 
     $home = $owner->addresses()->where('address_type', 'home')->sole();
     expect([$home->address_line, $home->province])->toBe(['15 Bach Dang', null]);
+});
+
+it('replaces the whole pair when an admin edit sends the line without a province', function () {
+    $order = addressOrder(addressOwner(), ['address_line' => '9 Old Street', 'province' => 'Đà Nẵng']);
+    Sanctum::actingAs(addressAdmin());
+
+    $this->postJson("/api/v1/admin/orders/{$order->id}/delivery-info", ['address_line' => '15 Bach Dang'])
+        ->assertOk()
+        ->assertJsonPath('result.province', null);
+
+    expect($order->fresh()->province)->toBeNull();
+});
+
+it('backfills an address-less order even when its carrier, shop and name are filled', function () {
+    $owner = addressOwner();
+    $staff = User::factory()->create(['username' => 'addr-staff', 'parent_user_id' => $owner->id]);
+    $order = addressOrder($staff, ['shop_name' => 'Shop', 'customer_name' => 'Buyer']);
+
+    $this->artisan('orders:backfill-shop-info')->assertSuccessful();
+
+    expect([$order->fresh()->address_line, $order->fresh()->delivery_address])->toBe(['1 Le Loi', 'Nha xe 51B']);
 });
