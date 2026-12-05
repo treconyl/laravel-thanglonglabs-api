@@ -1,3 +1,5 @@
+@../AGENTS.md
+
 > Ecosystem: this project is one of four (api, accountant, user, admin) in a shared Docker stack. Read `../AGENTS.md` first for how they connect (cross-project calls, data ownership, brand rules); diagrams in `../docs/architecture/context.md`.
 
 # Laravel API

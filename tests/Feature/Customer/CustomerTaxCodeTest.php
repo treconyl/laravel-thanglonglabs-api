@@ -164,7 +164,7 @@ it('KHÔNG xoá mã số thuế khi request không gửi khoá đó', function (
     expect($customer->fresh()->tax_code)->toBe('0123456789-001');
 });
 
-it('bắt buộc mã số thuế khi khách tự đăng ký', function () {
+it('cho khách tự đăng ký không cần mã số thuế, kiểm định dạng khi có gửi', function () {
     $payload = [
         'name' => 'Studio Moi',
         'shop_name' => 'Studio Moi',
@@ -176,9 +176,11 @@ it('bắt buộc mã số thuế khi khách tự đăng ký', function () {
         'heard_from' => 'Facebook',
     ];
 
-    $this->postJson('/api/v1/user/register', $payload)
-        ->assertStatus(422)
-        ->assertJsonValidationErrors('tax_code');
+    $this->postJson('/api/v1/user/register', $payload)->assertOk();
+    expect(User::where('email', 'studio-moi@example.com')->value('tax_code'))->toBeNull();
+    expect(User::where('email', 'studio-moi@example.com')->value('status'))->toBe(User::PENDING);
+
+    $payload = ['email' => 'studio-moi-2@example.com', 'phone' => '0902000444'] + $payload;
 
     $this->postJson('/api/v1/user/register', $payload + ['tax_code' => '12345'])
         ->assertStatus(422)
@@ -187,7 +189,7 @@ it('bắt buộc mã số thuế khi khách tự đăng ký', function () {
     $this->postJson('/api/v1/user/register', $payload + ['tax_code' => '0123456789'])
         ->assertOk();
 
-    expect(User::where('email', 'studio-moi@example.com')->value('tax_code'))->toBe('0123456789');
+    expect(User::where('email', 'studio-moi-2@example.com')->value('tax_code'))->toBe('0123456789');
 });
 
 it('chặn xác thực khách khi chưa có mã số thuế', function () {
