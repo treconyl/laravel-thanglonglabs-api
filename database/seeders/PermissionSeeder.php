@@ -34,6 +34,8 @@ class PermissionSeeder extends Seeder
             'user' => 'Người dùng',
             'category' => 'Chuyên mục',
             'announcements' => 'Thông báo',
+            'customer' => 'Khách hàng',
+            'order' => 'Đơn hàng',
         ];
 
         // 3. Tạo permission mặc định cho mỗi module
