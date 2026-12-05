@@ -330,7 +330,7 @@ class AuthController extends Controller
             $ttl = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
 
             $resetUrl = rtrim((string) config('app.frontend_url'), '/')
-                .'/auth/user/reset-password?token='.urlencode($token)
+                .'/reset-password?token='.urlencode($token)
                 .'&email='.urlencode($user->email);
 
             try {
