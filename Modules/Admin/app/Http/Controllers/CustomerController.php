@@ -332,6 +332,10 @@ class CustomerController extends Controller
      */
     public function store(CreateCustomerRequest $request): JsonResponse
     {
+        if ($denied = $this->denySuperAdminEscalation($request)) {
+            return $denied;
+        }
+
         DB::beginTransaction();
 
         try {
@@ -536,6 +540,10 @@ class CustomerController extends Controller
      */
     public function update(UpdateCustomerRequest $request, $id): JsonResponse
     {
+        if ($denied = $this->denySuperAdminEscalation($request)) {
+            return $denied;
+        }
+
         DB::beginTransaction();
 
         try {

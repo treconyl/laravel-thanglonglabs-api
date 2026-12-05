@@ -11,7 +11,7 @@ uses(RefreshDatabase::class);
 // Tên hàm đặt riêng để không đụng helper ở các file test khác.
 function adminTestStaff(): User
 {
-    return User::query()->create([
+    return grantPermissions(User::query()->create([
         'name' => 'Admin Actor',
         'username' => 'actor-'.fake()->unique()->numerify('#####'),
         'email' => fake()->unique()->safeEmail(),
@@ -20,7 +20,7 @@ function adminTestStaff(): User
         'status' => User::ACTIVE,
         'is_staff' => User::IS_STAFF,
         'email_verified_at' => now(),
-    ]);
+    ]), 'create-user');
 }
 
 it('tạo tài khoản nội bộ (staff/shipper) KHÔNG cần shop_name', function () {

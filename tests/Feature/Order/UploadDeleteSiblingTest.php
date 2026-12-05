@@ -19,7 +19,7 @@ beforeEach(function () {
 
     Sanctum::actingAs(User::query()->create([
         'name' => 'Khach xoa anh',
-        // Khách chỉ được xoá trong thư mục shop của mình (`storageFolderSlug()`).
+        // Khách chỉ được xoá trong thư mục nháp của mình (`draftFolder()`).
         'shop_name' => 'SHOP TEST',
         'username' => 'upload-delete-'.fake()->unique()->numerify('#####'),
         'email' => fake()->unique()->safeEmail(),
@@ -31,47 +31,50 @@ beforeEach(function () {
     ]));
 });
 
-const UPLOAD_DIR = 'SHOP TEST/orders/August2026/20';
+function uploadDir(): string
+{
+    return auth()->user()->draftFolder().'/orders/August2026/20';
+}
 
 it('deletes the full-res original together with the preview', function () {
-    Storage::disk('public')->put(UPLOAD_DIR.'/1.jpg', 'original');
-    Storage::disk('public')->put(UPLOAD_DIR.'/1_preview.webp', 'preview');
+    Storage::disk('public')->put(uploadDir().'/1.jpg', 'original');
+    Storage::disk('public')->put(uploadDir().'/1_preview.webp', 'preview');
 
     test()->deleteJson('/api/v1/user/upload', [
-        'path' => '/storage/'.UPLOAD_DIR.'/1_preview.webp',
+        'path' => '/storage/'.uploadDir().'/1_preview.webp',
     ])->assertOk()->assertJsonPath('status', true);
 
-    Storage::disk('public')->assertMissing(UPLOAD_DIR.'/1_preview.webp');
-    Storage::disk('public')->assertMissing(UPLOAD_DIR.'/1.jpg');
+    Storage::disk('public')->assertMissing(uploadDir().'/1_preview.webp');
+    Storage::disk('public')->assertMissing(uploadDir().'/1.jpg');
 });
 
 it('deletes the preview together with the original when the original path is sent', function () {
-    Storage::disk('public')->put(UPLOAD_DIR.'/1.jpg', 'original');
-    Storage::disk('public')->put(UPLOAD_DIR.'/1_preview.webp', 'preview');
+    Storage::disk('public')->put(uploadDir().'/1.jpg', 'original');
+    Storage::disk('public')->put(uploadDir().'/1_preview.webp', 'preview');
 
     test()->deleteJson('/api/v1/user/upload', [
-        'path' => '/storage/'.UPLOAD_DIR.'/1.jpg',
+        'path' => '/storage/'.uploadDir().'/1.jpg',
     ])->assertOk();
 
-    Storage::disk('public')->assertMissing(UPLOAD_DIR.'/1.jpg');
-    Storage::disk('public')->assertMissing(UPLOAD_DIR.'/1_preview.webp');
+    Storage::disk('public')->assertMissing(uploadDir().'/1.jpg');
+    Storage::disk('public')->assertMissing(uploadDir().'/1_preview.webp');
 });
 
 it('leaves a look-alike neighbour alone', function () {
-    Storage::disk('public')->put(UPLOAD_DIR.'/1.jpg', 'original');
-    Storage::disk('public')->put(UPLOAD_DIR.'/1_preview.webp', 'preview');
+    Storage::disk('public')->put(uploadDir().'/1.jpg', 'original');
+    Storage::disk('public')->put(uploadDir().'/1_preview.webp', 'preview');
     // Khách tải trùng tên `1.jpg` lần hai → dedupe thành `1_1.jpg`. Cùng bắt đầu
     // bằng "1" nên khớp lỏng là xoá nhầm ảnh của lần tải kia.
-    Storage::disk('public')->put(UPLOAD_DIR.'/1_1.jpg', 'other original');
-    Storage::disk('public')->put(UPLOAD_DIR.'/1_1_preview.webp', 'other preview');
+    Storage::disk('public')->put(uploadDir().'/1_1.jpg', 'other original');
+    Storage::disk('public')->put(uploadDir().'/1_1_preview.webp', 'other preview');
 
     test()->deleteJson('/api/v1/user/upload', [
-        'path' => '/storage/'.UPLOAD_DIR.'/1_preview.webp',
+        'path' => '/storage/'.uploadDir().'/1_preview.webp',
     ])->assertOk();
 
-    Storage::disk('public')->assertMissing(UPLOAD_DIR.'/1.jpg');
-    Storage::disk('public')->assertExists(UPLOAD_DIR.'/1_1.jpg');
-    Storage::disk('public')->assertExists(UPLOAD_DIR.'/1_1_preview.webp');
+    Storage::disk('public')->assertMissing(uploadDir().'/1.jpg');
+    Storage::disk('public')->assertExists(uploadDir().'/1_1.jpg');
+    Storage::disk('public')->assertExists(uploadDir().'/1_1_preview.webp');
 });
 
 it('refuses to delete a file in another shop folder', function () {
@@ -79,7 +82,7 @@ it('refuses to delete a file in another shop folder', function () {
 
     test()->deleteJson('/api/v1/user/upload', [
         'path' => '/storage/OTHER SHOP/orders/August2026/20/1.jpg',
-    ])->assertForbidden();
+    ])->assertJsonPath('status', false);
 
     Storage::disk('public')->assertExists('OTHER SHOP/orders/August2026/20/1.jpg');
 });

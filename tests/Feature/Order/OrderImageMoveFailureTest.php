@@ -96,9 +96,9 @@ function fakeMoveFailureDisk(): void
 /**
  * @param  array<int, array<string, mixed>>  $items
  */
-function postMoveFailureOrder(array $items): TestResponse
+function postMoveFailureOrder(User $customer, array $items): TestResponse
 {
-    Sanctum::actingAs(moveFailureCustomer());
+    Sanctum::actingAs($customer);
 
     return test()->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Nguoi nhan',
@@ -111,8 +111,9 @@ function postMoveFailureOrder(array $items): TestResponse
 
 it('khong tao don khi copy anh that bai giua chung (dia day)', function () {
     fakeMoveFailureDisk();
+    $customer = moveFailureCustomer();
 
-    $relative = 'SHOP TEST/orders/August2026/31/anh1_preview.webp';
+    $relative = $customer->draftFolder().'/SHOP TEST/orders/August2026/31/anh1_preview.webp';
     Storage::disk('public')->put($relative, 'preview');
 
     // Đĩa đầy = `copy()` ném. Bọc đĩa fake lại để `exists()`/`files()`/`path()` vẫn
@@ -121,7 +122,7 @@ it('khong tao don khi copy anh that bai giua chung (dia day)', function () {
     $disk->shouldReceive('copy')->andThrow(new RuntimeException('No space left on device'));
     Storage::set('public', $disk);
 
-    $response = postMoveFailureOrder([
+    $response = postMoveFailureOrder($customer, [
         ['product_id' => moveFailureProduct('A')->id, 'quantity' => 1, 'images' => ['/storage/'.$relative]],
     ]);
 
@@ -140,6 +141,7 @@ it('khong tao don khi copy anh that bai giua chung (dia day)', function () {
 
 it('tao don duoc khi nhieu dong dung CHUNG mot file anh nhap', function () {
     fakeMoveFailureDisk();
+    $customer = moveFailureCustomer();
 
     // Từ khi `OrderImageUploadService` khử trùng lặp theo nội dung, đây là ca BÌNH
     // THƯỜNG chứ không còn là lỗi: khách xếp cùng một tấm vào nhiều ô/nhiều dòng thì
@@ -148,10 +150,10 @@ it('tao don duoc khi nhieu dong dung CHUNG mot file anh nhap', function () {
     // Test này trước đây khẳng định ngược lại (422 "ảnh không còn trên máy chủ") vì
     // vòng lặp xoá file nguồn ngay sau `copy()` đầu tiên. Nay nguồn được gom lại và
     // chỉ dọn MỘT LẦN sau khi commit, nên dòng thứ hai vẫn copy được.
-    $shared = 'SHOP TEST/orders/August2026/31/dung_chung_preview.webp';
+    $shared = $customer->draftFolder().'/SHOP TEST/orders/August2026/31/dung_chung_preview.webp';
     Storage::disk('public')->put($shared, 'preview');
 
-    $response = postMoveFailureOrder([
+    $response = postMoveFailureOrder($customer, [
         ['product_id' => moveFailureProduct('B')->id, 'quantity' => 1, 'images' => ['/storage/'.$shared]],
         ['product_id' => moveFailureProduct('C')->id, 'quantity' => 1, 'images' => ['/storage/'.$shared]],
     ]);
@@ -183,11 +185,12 @@ it('tao don duoc khi nhieu dong dung CHUNG mot file anh nhap', function () {
 
 it('khong tao don khi anh bien mat giua luc dang don vao thu muc don', function () {
     fakeMoveFailureDisk();
+    $customer = moveFailureCustomer();
 
     // Lưới an toàn của `moveOrderItemImages()` vẫn phải còn: ảnh qua được khâu kiểm
     // tra ban đầu nhưng biến mất giữa chừng (cleanup chạy song song, đĩa lỗi) thì
     // phải CHẶN đơn, đừng để đơn ra đời trỏ vào file không tồn tại.
-    $shared = 'SHOP TEST/orders/August2026/31/bien_mat_preview.webp';
+    $shared = $customer->draftFolder().'/SHOP TEST/orders/August2026/31/bien_mat_preview.webp';
     Storage::disk('public')->put($shared, 'preview');
 
     $real = Storage::disk('public');
@@ -209,7 +212,7 @@ it('khong tao don khi anh bien mat giua luc dang don vao thu muc don', function 
     });
     Storage::set('public', $disk);
 
-    $response = postMoveFailureOrder([
+    $response = postMoveFailureOrder($customer, [
         ['product_id' => moveFailureProduct('B')->id, 'quantity' => 1, 'images' => ['/storage/'.$shared]],
         ['product_id' => moveFailureProduct('C')->id, 'quantity' => 1, 'images' => ['/storage/'.$shared]],
     ]);
@@ -225,11 +228,12 @@ it('khong tao don khi anh bien mat giua luc dang don vao thu muc don', function 
 
 it('van tao don binh thuong khi moi anh deu don duoc', function () {
     fakeMoveFailureDisk();
+    $customer = moveFailureCustomer();
 
-    $relative = 'SHOP TEST/orders/August2026/31/ok_preview.webp';
+    $relative = $customer->draftFolder().'/SHOP TEST/orders/August2026/31/ok_preview.webp';
     Storage::disk('public')->put($relative, 'preview');
 
-    $response = postMoveFailureOrder([
+    $response = postMoveFailureOrder($customer, [
         ['product_id' => moveFailureProduct('D')->id, 'quantity' => 1, 'images' => ['/storage/'.$relative]],
     ]);
 

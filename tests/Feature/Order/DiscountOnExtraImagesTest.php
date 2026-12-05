@@ -388,11 +388,11 @@ it('cập nhật lại discount_amount khi khách sửa ảnh trong cửa sổ s
     Bus::fake();
     Storage::fake('public');
 
+    $customer = discountPricingCustomer('-sua-don');
     foreach (range(1, 12) as $number) {
-        Storage::disk('public')->put("uploads/ck-{$number}.jpg", "img-{$number}");
+        Storage::disk('public')->put($customer->draftFolder()."/uploads/ck-{$number}.jpg", "img-{$number}");
     }
 
-    $customer = discountPricingCustomer('-sua-don');
     $product = discountPricingProduct(['code' => 'AP-SUA', 'name' => 'AP-SUA']);
 
     CustomerProductDiscount::query()->create([
@@ -405,7 +405,7 @@ it('cập nhật lại discount_amount khi khách sửa ảnh trong cửa sổ s
     Sanctum::actingAs($customer);
 
     $urls = static fn (int $count): array => collect(range(1, $count))
-        ->map(static fn (int $n): string => "/storage/uploads/ck-{$n}.jpg")
+        ->map(static fn (int $n): string => "/storage/{$customer->draftFolder()}/uploads/ck-{$n}.jpg")
         ->all();
 
     $created = $this->postJson('/api/v1/user/orders', [

@@ -2406,7 +2406,7 @@ PROMPT;
     }
 
     /**
-     * GET / POST /api/v1/admin/mobile-ops/control-center
+     * GET (radar only) / POST /api/v1/admin/mobile-ops/control-center
      * Trung tâm Điều Khiển Toàn Hệ Thống bằng Giọng nói / Văn bản cho Super Admin.
      */
     public function controlCenter(Request $request): JsonResponse
@@ -2416,7 +2416,15 @@ PROMPT;
         }
 
         $service = app(SystemControlCommandService::class);
-        $res = $service->handle($request);
+
+        // A GET is one link away from CSRF, so it only reads the radar. Commands are read from the POST body
+        // alone: dropping the query string keeps `$request->input()` in the service from picking it up.
+        if ($request->isMethod('GET')) {
+            $res = $service->radar($request);
+        } else {
+            $request->query->replace();
+            $res = $service->handle($request);
+        }
 
         return response()->json($res, ! empty($res['status']) ? 200 : 422);
     }

@@ -19,6 +19,7 @@
         "laravel/tinker": "^3.2",
         "mike42/escpos-php": "^5.0",
         "nwidart/laravel-modules": "^13.6",
+        "symfony/html-sanitizer": "^8.2",
         "treconyl/images-upload": "^2.0.8"
     },
     "require-dev": {

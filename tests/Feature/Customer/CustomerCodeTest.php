@@ -24,14 +24,14 @@ uses(RefreshDatabase::class);
  */
 function customerCodeStaff(): User
 {
-    return User::forceCreate([
+    return grantPermissions(User::forceCreate([
         'name' => 'Admin MKH',
         'username' => 'admin-mkh',
         'email' => 'admin-mkh@example.com',
         'password' => bcrypt('password'),
         'status' => User::ACTIVE,
         'is_staff' => User::IS_STAFF,
-    ]);
+    ]), 'update-customer');
 }
 
 /**

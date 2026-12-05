@@ -133,10 +133,9 @@ it('returns the owner addresses when a staff sub-account lists addresses', funct
 it('snapshots owner shop and address when a staff sub-account creates an order', function () {
     Bus::fake();
     Storage::fake('public');
-    Storage::disk('public')->put('uploads/p1.jpg', 'image');
-
     $owner = ownerStudioAccount();
     $staff = staffMemberFor($owner);
+    Storage::disk('public')->put($owner->draftFolder().'/uploads/p1.jpg', 'image');
     $product = studioOrderProduct();
 
     Sanctum::actingAs($staff);
@@ -152,7 +151,7 @@ it('snapshots owner shop and address when a staff sub-account creates an order',
             [
                 'product_id' => $product->id,
                 'quantity' => 1,
-                'images' => ['/storage/uploads/p1.jpg'],
+                'images' => ['/storage/'.$owner->draftFolder().'/uploads/p1.jpg'],
             ],
         ],
     ]);
@@ -178,10 +177,9 @@ it('snapshots owner shop and address when a staff sub-account creates an order',
 it('exposes who placed the order plus shop and address in the owner order list', function () {
     Bus::fake();
     Storage::fake('public');
-    Storage::disk('public')->put('uploads/p1.jpg', 'image');
-
     $owner = ownerStudioAccount();
     $staff = staffMemberFor($owner);
+    Storage::disk('public')->put($owner->draftFolder().'/uploads/p1.jpg', 'image');
     $product = studioOrderProduct();
 
     // Nhân viên đặt đơn hộ cửa hàng.
@@ -197,7 +195,7 @@ it('exposes who placed the order plus shop and address in the owner order list',
             [
                 'product_id' => $product->id,
                 'quantity' => 1,
-                'images' => ['/storage/uploads/p1.jpg'],
+                'images' => ['/storage/'.$owner->draftFolder().'/uploads/p1.jpg'],
             ],
         ],
     ])->assertOk();

@@ -119,17 +119,9 @@ class UploadController extends Controller
         if (! $owner) {
             return response()->json(['status' => false, 'message' => self::UNAUTHENTICATED_MESSAGE], 401);
         }
-        if ($owner->is_staff !== User::IS_STAFF) {
-            $ownerPrefix = $owner->storageFolderSlug().'/';
-            if (! str_starts_with($relative, $ownerPrefix)) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Bạn không có quyền xoá tệp tin này.',
-                ], 403);
-            }
-        }
-
-        if (! Storage::disk('public')->exists($relative)) {
+        // Only the caller's own draft folder, never an order folder or `admin/`. Foreign and missing files get
+        // the same answer so the endpoint cannot be used to probe which files exist.
+        if (! str_starts_with($relative, $owner->draftFolder().'/') || ! Storage::disk('public')->exists($relative)) {
             return $this->apiResponse(false, 'Không tìm thấy dữ liệu');
         }
 

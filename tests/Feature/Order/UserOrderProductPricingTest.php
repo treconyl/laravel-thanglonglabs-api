@@ -84,38 +84,38 @@ function createOrderProduct(): Product
 it('creates an order from product pricing and calculates extra images', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
     Storage::fake('public');
-
-    Storage::disk('public')->put('uploads/photo-1.jpg', 'one');
-    Storage::disk('public')->put('uploads/photo-2.jpg', 'two');
-    Storage::disk('public')->put('uploads/photo-3.jpg', 'three');
-    Storage::disk('public')->put('uploads/photo-4.jpg', 'four');
-    Storage::disk('public')->put('uploads/photo-5.jpg', 'five');
-    Storage::disk('public')->put('uploads/photo-6.jpg', 'six');
-    Storage::disk('public')->put('uploads/photo-7.jpg', 'seven');
-    Storage::disk('public')->put('uploads/photo-8.jpg', 'eight');
-    Storage::disk('public')->put('uploads/photo-9.jpg', 'nine');
-    Storage::disk('public')->put('uploads/photo-10.jpg', 'ten');
-    Storage::disk('public')->put('uploads/photo-11.jpg', 'eleven');
-    Storage::disk('public')->put('uploads/photo-12.jpg', 'twelve');
-    Storage::disk('public')->put('uploads/photo-13.jpg', 'thirteen');
-    Storage::disk('public')->put('uploads/photo-14.jpg', 'fourteen');
-    Storage::disk('public')->put('uploads/photo-15.jpg', 'fifteen');
-    Storage::disk('public')->put('uploads/photo-16.jpg', 'sixteen');
-    Storage::disk('public')->put('uploads/photo-17.jpg', 'seventeen');
-    Storage::disk('public')->put('uploads/photo-18.jpg', 'eighteen');
-    Storage::disk('public')->put('uploads/photo-19.jpg', 'nineteen');
-    Storage::disk('public')->put('uploads/photo-20.jpg', 'twenty');
-    Storage::disk('public')->put('uploads/photo-21.jpg', 'twenty-one');
-    Storage::disk('public')->put('uploads/photo-22.jpg', 'twenty-two');
-    Storage::disk('public')->put('uploads/photo-23.jpg', 'twenty-three');
-    Storage::disk('public')->put('uploads/photo-24.jpg', 'twenty-four');
-
     $user = createPricedUser();
+
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-1.jpg', 'one');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-2.jpg', 'two');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-3.jpg', 'three');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-4.jpg', 'four');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-5.jpg', 'five');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-6.jpg', 'six');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-7.jpg', 'seven');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-8.jpg', 'eight');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-9.jpg', 'nine');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-10.jpg', 'ten');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-11.jpg', 'eleven');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-12.jpg', 'twelve');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-13.jpg', 'thirteen');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-14.jpg', 'fourteen');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-15.jpg', 'fifteen');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-16.jpg', 'sixteen');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-17.jpg', 'seventeen');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-18.jpg', 'eighteen');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-19.jpg', 'nineteen');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-20.jpg', 'twenty');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-21.jpg', 'twenty-one');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-22.jpg', 'twenty-two');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-23.jpg', 'twenty-three');
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-24.jpg', 'twenty-four');
+
     $product = createOrderProduct();
     Sanctum::actingAs($user);
 
     $images = collect(range(1, 24))
-        ->map(fn ($number) => '/storage/uploads/photo-'.$number.'.jpg')
+        ->map(fn ($number) => '/storage/'.$user->draftFolder().'/uploads/photo-'.$number.'.jpg')
         ->all();
 
     $response = $this->postJson('/api/v1/user/orders', [
@@ -168,17 +168,17 @@ it('creates an order from product pricing and calculates extra images', function
 it('rejects order items when uploaded images are fewer than required quantity', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
     Storage::fake('public');
+    $user = createPricedUser();
 
     foreach (range(1, 6) as $number) {
-        Storage::disk('public')->put('uploads/photo-'.$number.'.jpg', 'image-'.$number);
+        Storage::disk('public')->put($user->draftFolder().'/uploads/photo-'.$number.'.jpg', 'image-'.$number);
     }
 
-    $user = createPricedUser();
     $product = createOrderProduct();
     Sanctum::actingAs($user);
 
     $images = collect(range(1, 6))
-        ->map(fn ($number) => '/storage/uploads/photo-'.$number.'.jpg')
+        ->map(fn ($number) => '/storage/'.$user->draftFolder().'/uploads/photo-'.$number.'.jpg')
         ->all();
 
     $response = $this->postJson('/api/v1/user/orders', [
@@ -212,14 +212,14 @@ it('rejects order items when uploaded images are fewer than required quantity', 
 it('rejects order creation if user status is not ACTIVE', function ($status) {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
     Storage::fake('public');
-
     $user = createPricedUser();
+
     $user->update(['status' => $status]);
     $product = createOrderProduct();
     Sanctum::actingAs($user);
 
-    Storage::disk('public')->put('uploads/photo-1.jpg', 'one');
-    $images = ['/storage/uploads/photo-1.jpg'];
+    Storage::disk('public')->put($user->draftFolder().'/uploads/photo-1.jpg', 'one');
+    $images = ['/storage/'.$user->draftFolder().'/uploads/photo-1.jpg'];
 
     $response = $this->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Test Delivery',
@@ -232,7 +232,7 @@ it('rejects order creation if user status is not ACTIVE', function ($status) {
             [
                 'product_id' => $product->id,
                 'quantity' => 1,
-                'images' => array_pad($images, 10, '/storage/uploads/photo-1.jpg'),
+                'images' => array_pad($images, 10, '/storage/'.$user->draftFolder().'/uploads/photo-1.jpg'),
             ],
         ],
     ]);

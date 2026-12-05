@@ -87,9 +87,10 @@ function postOrderWithImageFiles(int $filesOnDisk): TestResponse
     ]);
     Storage::fake('public');
 
+    $customer = createMissingImageCustomer();
     $images = [];
     foreach (range(1, 2) as $number) {
-        $relative = "SHOP TEST/orders/August2026/20/{$number}_preview.webp";
+        $relative = $customer->draftFolder()."/SHOP TEST/orders/August2026/20/{$number}_preview.webp";
         $images[] = '/storage/'.$relative;
 
         if ($number <= $filesOnDisk) {
@@ -97,7 +98,7 @@ function postOrderWithImageFiles(int $filesOnDisk): TestResponse
         }
     }
 
-    Sanctum::actingAs(createMissingImageCustomer());
+    Sanctum::actingAs($customer);
 
     return test()->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Nguoi nhan',

@@ -6,10 +6,24 @@ use App\Models\User;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAdminPermission
 {
+    /**
+     * /v1/admin prefixes any staff member may reach without a dedicated key (as before the default-deny
+     * switch). `admin`, `roles`, `permissions`, `settings` and `wallet` are left out on purpose: every route
+     * there names its own key. A new prefix is denied until it is added here or its routes name a key.
+     */
+    private const STAFF_PREFIXES = [
+        'logout', 'me', 'overview', 'monthly-revenue-report', 'materials', 'supply-orders', 'app-config',
+        'post', 'page', 'category', 'customer', 'discounts', 'frame-combos', 'products', 'products-bulk-duplicate',
+        'product-categories', 'face-types', 'frame-groups', 'frame-types', 'orders', 'announcements',
+        'daily-reports', 'builder', 'activity-logs', 'transport-addresses', 'upload', 'uploads', 'notifications',
+        'tickets', 'device-tokens', 'mobile-ops',
+    ];
+
     /**
      * Chặn route admin theo quyền (permission key) — hàng rào THẬT ở tầng server.
      *
@@ -44,24 +58,48 @@ class EnsureAdminPermission
             return $this->deny('Tài khoản của bạn không có quyền truy cập khu vực quản trị.');
         }
 
-        // Lớp 2: đối chiếu quyền lấy từ DB (không tin abilities gắn trong token).
-        if ($abilities !== []) {
-            $grantedKeys = $user->loadMissing('roles.permissions')
-                ->roles
-                ->flatMap
-                ->permissions
-                ->pluck('key')
-                ->filter()
-                ->unique();
+        $user->loadMissing('roles.permissions');
 
-            foreach ($abilities as $ability) {
-                if (! $grantedKeys->contains($ability)) {
-                    return $this->deny('Bạn không có quyền thực hiện thao tác này (yêu cầu quyền "'.$ability.'").');
-                }
+        // super-admin has every key, including ones created later by hand on the Roles screen.
+        if ($user->isSuperAdmin()) {
+            return $next($request);
+        }
+
+        // Bare `admin.permission` (the /v1/admin group guard) is default-deny: the route must also carry a
+        // keyed guard (checked by that instance) or sit under a prefix in STAFF_PREFIXES.
+        if ($abilities === []) {
+            return $this->hasKeyedGuard($request) || in_array($this->adminPrefix($request), self::STAFF_PREFIXES, true)
+                ? $next($request)
+                : $this->deny('Bạn không có quyền thực hiện thao tác này.');
+        }
+
+        // Lớp 2: đối chiếu quyền lấy từ DB (không tin abilities gắn trong token).
+        $grantedKeys = $user->roles->flatMap->permissions->pluck('key')->filter()->unique();
+
+        foreach ($abilities as $ability) {
+            if (! $grantedKeys->contains($ability)) {
+                return $this->deny('Bạn không có quyền thực hiện thao tác này (yêu cầu quyền "'.$ability.'").');
             }
         }
 
         return $next($request);
+    }
+
+    private function hasKeyedGuard(Request $request): bool
+    {
+        foreach ($request->route()?->gatherMiddleware() ?? [] as $middleware) {
+            if (is_string($middleware) && (str_starts_with($middleware, 'admin.permission:') || str_starts_with($middleware, self::class.':'))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** First path segment after `v1/admin/`, e.g. `orders` for `api/v1/admin/orders/{id}`. */
+    private function adminPrefix(Request $request): string
+    {
+        return explode('/', Str::after((string) $request->route()?->uri(), 'v1/admin/'))[0];
     }
 
     /**

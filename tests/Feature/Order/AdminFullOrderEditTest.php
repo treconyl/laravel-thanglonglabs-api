@@ -98,8 +98,9 @@ function feProduct(string $categoryName = 'Ảnh Thường', int $included = 5, 
 }
 
 /** Ảnh phải TỒN TẠI trên đĩa: `persistOrderItem()` ném lỗi nếu file đã biến mất. */
-function feImage(string $name): string
+function feImage(User $owner, string $name): string
 {
+    $name = $owner->draftFolder().'/'.$name;
     Storage::disk('public')->put($name, 'x');
 
     return '/storage/'.$name;
@@ -154,8 +155,8 @@ beforeEach(function () {
 it('khách và sub-account KHÔNG gọi được sửa FULL', function () {
     $owner = feUser('own-perm');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImage('a.jpg')]);
-    $body = [['id' => $order->items->first()->id, 'product_id' => $p->id, 'quantity' => 1, 'images' => [feImage('a.jpg')]]];
+    $order = feOrder($owner, $p, [feImage($owner, 'a.jpg')]);
+    $body = [['id' => $order->items->first()->id, 'product_id' => $p->id, 'quantity' => 1, 'images' => [feImage($owner, 'a.jpg')]]];
 
     Sanctum::actingAs($owner);
     fePut($order, $body)->assertForbidden();
@@ -167,8 +168,8 @@ it('khách và sub-account KHÔNG gọi được sửa FULL', function () {
 it('nhân sự KHÔNG có update-order bị chặn ở cả preview lẫn lưu', function () {
     $owner = feUser('own-mod');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImage('a.jpg')]);
-    $body = [['id' => $order->items->first()->id, 'product_id' => $p->id, 'quantity' => 1, 'images' => [feImage('a.jpg')]]];
+    $order = feOrder($owner, $p, [feImage($owner, 'a.jpg')]);
+    $body = [['id' => $order->items->first()->id, 'product_id' => $p->id, 'quantity' => 1, 'images' => [feImage($owner, 'a.jpg')]]];
 
     Sanctum::actingAs(feUser('mod', User::IS_STAFF));
 
@@ -182,7 +183,7 @@ it('đổi SẢN PHẨM thì mọi ảnh chụp (mã, khung, cỡ) chép lại t
     $owner = feUser('own-swap');
     $old = feProduct('Ảnh Thường', 5, 100000);
     $new = feProduct('Ảnh Thường', 5, 250000);
-    $order = feOrder($owner, $old, [feImage('a.jpg')]);
+    $order = feOrder($owner, $old, [feImage($owner, 'a.jpg')]);
 
     Sanctum::actingAs(feAdmin('swap'));
 
@@ -190,7 +191,7 @@ it('đổi SẢN PHẨM thì mọi ảnh chụp (mã, khung, cỡ) chép lại t
         'id' => $order->items->first()->id,
         'product_id' => $new->id,
         'quantity' => 1,
-        'images' => [feImage('a.jpg')],
+        'images' => [feImage($owner, 'a.jpg')],
     ]])->assertOk()->assertJsonPath('status', true);
 
     $item = $order->fresh()->items->first();
@@ -204,13 +205,13 @@ it('THÊM một dòng sản phẩm mới và tính lại tổng đơn', function
     $owner = feUser('own-add');
     $p1 = feProduct('Ảnh Thường', 5, 100000);
     $p2 = feProduct('Ảnh Thường', 5, 300000);
-    $order = feOrder($owner, $p1, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p1, [feImage($owner, 'a.jpg')]);
 
     Sanctum::actingAs(feAdmin('add'));
 
     fePut($order, [
-        ['id' => $order->items->first()->id, 'product_id' => $p1->id, 'quantity' => 1, 'images' => [feImage('a.jpg')]],
-        ['product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage('b.jpg')]],
+        ['id' => $order->items->first()->id, 'product_id' => $p1->id, 'quantity' => 1, 'images' => [feImage($owner, 'a.jpg')]],
+        ['product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage($owner, 'b.jpg')]],
     ])->assertOk();
 
     $fresh = $order->fresh();
@@ -222,21 +223,21 @@ it('XOÁ một dòng sản phẩm và tính lại tổng đơn', function () {
     $owner = feUser('own-del');
     $p1 = feProduct('Ảnh Thường', 5, 100000);
     $p2 = feProduct('Ảnh Thường', 5, 300000);
-    $order = feOrder($owner, $p1, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p1, [feImage($owner, 'a.jpg')]);
 
     Sanctum::actingAs(feAdmin('del'));
 
     // Thêm dòng thứ hai trước…
     fePut($order, [
-        ['id' => $order->items->first()->id, 'product_id' => $p1->id, 'quantity' => 1, 'images' => [feImage('a.jpg')]],
-        ['product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage('b.jpg')]],
+        ['id' => $order->items->first()->id, 'product_id' => $p1->id, 'quantity' => 1, 'images' => [feImage($owner, 'a.jpg')]],
+        ['product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage($owner, 'b.jpg')]],
     ])->assertOk();
     expect($order->fresh()->items()->count())->toBe(2);
 
     // …rồi bỏ dòng đầu đi (không nhắc tới trong payload = xoá).
     $keep = $order->fresh()->items->firstWhere('product_id', $p2->id);
     fePut($order, [
-        ['id' => $keep->id, 'product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage('b.jpg')]],
+        ['id' => $keep->id, 'product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage($owner, 'b.jpg')]],
     ])->assertOk();
 
     $fresh = $order->fresh();
@@ -246,7 +247,7 @@ it('XOÁ một dòng sản phẩm và tính lại tổng đơn', function () {
 
 it('KHÔNG cho xoá hết sản phẩm của đơn', function () {
     $owner = feUser('own-empty');
-    $order = feOrder($owner, feProduct(), [feImage('a.jpg')]);
+    $order = feOrder($owner, feProduct(), [feImage($owner, 'a.jpg')]);
 
     Sanctum::actingAs(feAdmin('empty'));
 
@@ -258,7 +259,7 @@ it('KHÔNG cho xoá hết sản phẩm của đơn', function () {
 it('KHÔNG sửa được field hệ thống dù nhét vào payload', function () {
     $owner = feUser('own-sys');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p, [feImage($owner, 'a.jpg')]);
     $item = $order->items->first();
 
     Sanctum::actingAs(feAdmin('sys'));
@@ -267,7 +268,7 @@ it('KHÔNG sửa được field hệ thống dù nhét vào payload', function (
         'id' => $item->id,
         'product_id' => $p->id,
         'quantity' => 1,
-        'images' => [feImage('a.jpg')],
+        'images' => [feImage($owner, 'a.jpg')],
         // Những khoá dưới đây phải bị `validated()` loại sạch.
         'status' => 'delivered',
         'print_confirmed_by' => 999,
@@ -287,7 +288,7 @@ it('KHÔNG sửa được field hệ thống dù nhét vào payload', function (
 it('sửa được thuộc tính và ghi chú của dòng', function () {
     $owner = feUser('own-attr');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p, [feImage($owner, 'a.jpg')]);
 
     Sanctum::actingAs(feAdmin('attr'));
 
@@ -295,7 +296,7 @@ it('sửa được thuộc tính và ghi chú của dòng', function () {
         'id' => $order->items->first()->id,
         'product_id' => $p->id,
         'quantity' => 1,
-        'images' => [feImage('a.jpg')],
+        'images' => [feImage($owner, 'a.jpg')],
         'orientation' => 'ngang',
         'crop_ratio' => '3:2',
         'bleed_mm' => '3',
@@ -318,7 +319,7 @@ it('TIỀN: đổi số lượng trên hàng copy-based vẫn giữ 3 ảnh × 2
     // Ảnh Phóng = copy-based, price == extra_image_price.
     $p = feProduct('Ảnh Phóng', 1, 16000);
     $p->update(['extra_image_price' => 16000]);
-    $order = feOrder($owner, $p, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p, [feImage($owner, 'a.jpg')]);
 
     Sanctum::actingAs(feAdmin('copies'));
 
@@ -326,7 +327,7 @@ it('TIỀN: đổi số lượng trên hàng copy-based vẫn giữ 3 ảnh × 2
         'id' => $order->items->first()->id,
         'product_id' => $p->id,
         'quantity' => 2,                                  // 2 bản mỗi ảnh
-        'images' => [feImage('a.jpg'), feImage('b.jpg'), feImage('c.jpg')],  // 3 ảnh
+        'images' => [feImage($owner, 'a.jpg'), feImage($owner, 'b.jpg'), feImage($owner, 'c.jpg')],  // 3 ảnh
     ]])->assertOk();
 
     $it = $order->fresh()->items->first();
@@ -339,7 +340,7 @@ it('TIỀN: đổi sang Album 15 tờ thì tính 1 sản phẩm, tờ vượt th
     $p = feProduct('Ảnh Thường', 5, 100000);
     $album = feProduct('Album', 15, 1000000);
     $album->update(['extra_image_price' => 50000]);
-    $order = feOrder($owner, $p, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p, [feImage($owner, 'a.jpg')]);
 
     // Giảm 5.000đ/mã chuẩn cho album này.
     CustomerProductDiscount::query()->create([
@@ -352,7 +353,7 @@ it('TIỀN: đổi sang Album 15 tờ thì tính 1 sản phẩm, tờ vượt th
     // 15 tờ + 1 bìa = 16 ảnh kèm; gửi 18 ảnh ⇒ 2 tờ vượt.
     $imgs = [];
     for ($i = 1; $i <= 18; $i++) {
-        $imgs[] = feImage("al{$i}.jpg");
+        $imgs[] = feImage($owner, "al{$i}.jpg");
     }
 
     fePut($order, [[
@@ -375,12 +376,12 @@ it('PREVIEW không ghi DB và ra ĐÚNG con số của bước lưu', function (
     $owner = feUser('own-prev');
     $p1 = feProduct('Ảnh Thường', 5, 100000);
     $p2 = feProduct('Ảnh Thường', 5, 250000);
-    $order = feOrder($owner, $p1, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p1, [feImage($owner, 'a.jpg')]);
     $itemId = $order->items->first()->id;
 
     Sanctum::actingAs(feAdmin('prev'));
 
-    $body = [['id' => $itemId, 'product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage('a.jpg')]]];
+    $body = [['id' => $itemId, 'product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage($owner, 'a.jpg')]]];
 
     $preview = fePreview($order, $body)->assertOk();
     $totals = $preview->json('result.totals');
@@ -403,13 +404,13 @@ it('PREVIEW đánh dấu rõ dòng thêm / xoá', function () {
     $owner = feUser('own-mark');
     $p1 = feProduct('Ảnh Thường', 5, 100000);
     $p2 = feProduct('Ảnh Thường', 5, 300000);
-    $order = feOrder($owner, $p1, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p1, [feImage($owner, 'a.jpg')]);
 
     Sanctum::actingAs(feAdmin('mark'));
 
     // Bỏ dòng cũ, thêm dòng mới.
     $res = fePreview($order, [
-        ['product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage('b.jpg')]],
+        ['product_id' => $p2->id, 'quantity' => 1, 'images' => [feImage($owner, 'b.jpg')]],
     ])->assertOk();
 
     $rows = collect($res->json('result.rows'));
@@ -421,12 +422,12 @@ it('PREVIEW đánh dấu rõ dòng thêm / xoá', function () {
 it('không sửa được đơn đã phát hành hoá đơn kế toán, kể cả ở preview', function () {
     $owner = feUser('own-inv');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImage('a.jpg')]);
+    $order = feOrder($owner, $p, [feImage($owner, 'a.jpg')]);
     $order->forceFill(['accountant_invoiced_at' => now()])->save();
 
     Sanctum::actingAs(feAdmin('inv'));
 
-    $body = [['id' => $order->items->first()->id, 'product_id' => $p->id, 'quantity' => 2, 'images' => [feImage('a.jpg')]]];
+    $body = [['id' => $order->items->first()->id, 'product_id' => $p->id, 'quantity' => 2, 'images' => [feImage($owner, 'a.jpg')]]];
 
     fePreview($order, $body)->assertJsonPath('status', false);
     fePut($order, $body)->assertJsonPath('status', false);
@@ -439,11 +440,20 @@ it('không sửa được đơn đã phát hành hoá đơn kế toán, kể c�
 // ngày thì chính các file đó là NGUỒN: trước bản vá, chép-lên-chính-nó là no-op rồi
 // bước dọn xoá "nguồn" ⇒ đơn còn URL mà hết ảnh, xưởng tải về 404.
 
-function feImageWith(string $name, string $content): string
+function feImageWith(User $owner, string $name, string $content): string
 {
+    $name = $owner->draftFolder().'/'.$name;
     Storage::disk('public')->put($name, $content);
 
     return '/storage/'.$name;
+}
+
+/** Ảnh nằm SẴN trong thư mục của đơn (đường dẫn đầy đủ, không qua thư mục nháp). */
+function feImageWithin(string $path, string $content): string
+{
+    Storage::disk('public')->put($path, $content);
+
+    return '/storage/'.$path;
 }
 
 function feDisk(string $url): string
@@ -470,17 +480,17 @@ function feStagingLeftovers(string $url): array
 it('ẢNH: sửa LẦN HAI cùng ngày, giữ nguyên ảnh ⇒ ảnh của đơn KHÔNG bị xoá', function () {
     $owner = feUser('own-2nd');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImageWith('a.jpg', 'ANH-A')]);
+    $order = feOrder($owner, $p, [feImageWith($owner, 'a.jpg', 'ANH-A')]);
     $itemId = $order->items->first()->id;
 
     Sanctum::actingAs(feAdmin('2nd'));
 
     // Lần 1: ảnh nháp được dọn vào thư mục đơn của hôm nay.
-    fePut($order, [['id' => $itemId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'lan 1', 'images' => ['/storage/a.jpg']]])
+    fePut($order, [['id' => $itemId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'lan 1', 'images' => ['/storage/'.$owner->draftFolder().'/a.jpg']]])
         ->assertOk()->assertJsonPath('status', true);
     $moved = $order->fresh()->items->first()->images;
     expect($moved)->toHaveCount(1)
-        ->and($moved[0])->not->toBe('/storage/a.jpg')
+        ->and($moved[0])->not->toBe('/storage/'.$owner->draftFolder().'/a.jpg')
         ->and(feContent($moved[0]))->toBe('ANH-A');
 
     // Lần 2, cùng ngày, admin chỉ sửa ghi chú: nguồn CHÍNH LÀ file đích.
@@ -497,13 +507,13 @@ it('ẢNH: sửa LẦN HAI cùng ngày, giữ nguyên ảnh ⇒ ảnh của đơ
 it('ẢNH: cặp preview + ảnh gốc sửa lần hai cùng ngày vẫn còn đủ cả hai, đúng nội dung', function () {
     $owner = feUser('own-pair');
     $p = feProduct();
-    Storage::disk('public')->put('nhap/p1.jpg', 'GOC-1');
-    $order = feOrder($owner, $p, [feImageWith('nhap/p1_preview.webp', 'XEM-1')]);
+    Storage::disk('public')->put($owner->draftFolder().'/nhap/p1.jpg', 'GOC-1');
+    $order = feOrder($owner, $p, [feImageWith($owner, 'nhap/p1_preview.webp', 'XEM-1')]);
     $itemId = $order->items->first()->id;
 
     Sanctum::actingAs(feAdmin('pair'));
 
-    fePut($order, [['id' => $itemId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'lan 1', 'images' => ['/storage/nhap/p1_preview.webp']]])
+    fePut($order, [['id' => $itemId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'lan 1', 'images' => ['/storage/'.$owner->draftFolder().'/nhap/p1_preview.webp']]])
         ->assertOk()->assertJsonPath('status', true);
     $first = $order->fresh()->items->first();
     expect($first->images[0])->toEndWith('_preview.webp')
@@ -523,19 +533,19 @@ it('ẢNH: cặp preview + ảnh gốc sửa lần hai cùng ngày vẫn còn đ
 it('ẢNH: thêm ảnh mới có tên xếp TRƯỚC ảnh cũ ⇒ mỗi ô vẫn đúng ảnh của nó, không file nào mất', function () {
     $owner = feUser('own-ins');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImageWith('a.jpg', 'ANH-CU')]);
+    $order = feOrder($owner, $p, [feImageWith($owner, 'a.jpg', 'ANH-CU')]);
     $itemId = $order->items->first()->id;
 
     Sanctum::actingAs(feAdmin('ins'));
 
-    fePut($order, [['id' => $itemId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'lan 1', 'images' => ['/storage/a.jpg']]])
+    fePut($order, [['id' => $itemId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'lan 1', 'images' => ['/storage/'.$owner->draftFolder().'/a.jpg']]])
         ->assertOk()->assertJsonPath('status', true);
     $moved = $order->fresh()->items->first()->images;
 
     // Engine xếp ảnh theo tên: '1' đứng trước '20x30_…_001' ⇒ ảnh MỚI lấy số 001 — đúng
     // tên file mà ảnh cũ đang chiếm — còn ảnh cũ lùi xuống 002.
     fePut($order, [['id' => $itemId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'lan 1',
-        'images' => [$moved[0], feImageWith('1.jpg', 'ANH-MOI')]]])
+        'images' => [$moved[0], feImageWith($owner, '1.jpg', 'ANH-MOI')]]])
         ->assertOk()->assertJsonPath('status', true);
 
     $images = $order->fresh()->items->first()->images;
@@ -547,15 +557,15 @@ it('ẢNH: thêm ảnh mới có tên xếp TRƯỚC ảnh cũ ⇒ mỗi ô vẫ
 it('ẢNH: đổi chỗ hai dòng cùng ngày — lưu được hay bị từ chối, ảnh mỗi dòng vẫn là của nó', function () {
     $owner = feUser('own-swaprow');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImageWith('a.jpg', 'DONG-A')]);
+    $order = feOrder($owner, $p, [feImageWith($owner, 'a.jpg', 'DONG-A')]);
     $aId = $order->items->first()->id;
 
     Sanctum::actingAs(feAdmin('swaprow'));
 
     // Lần 1: dọn ảnh dòng A vào thư mục -01 và thêm dòng B (cùng sản phẩm) vào -02.
     fePut($order, [
-        ['id' => $aId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'A', 'images' => ['/storage/a.jpg']],
-        ['product_id' => $p->id, 'quantity' => 1, 'notes' => 'B', 'images' => [feImageWith('b.jpg', 'DONG-B')]],
+        ['id' => $aId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'A', 'images' => ['/storage/'.$owner->draftFolder().'/a.jpg']],
+        ['product_id' => $p->id, 'quantity' => 1, 'notes' => 'B', 'images' => [feImageWith($owner, 'b.jpg', 'DONG-B')]],
     ])->assertOk()->assertJsonPath('status', true);
     $items = $order->fresh()->items;
     $b = $items->firstWhere('notes', 'B');
@@ -583,7 +593,7 @@ it('ẢNH: đổi chỗ hai dòng cùng ngày — lưu được hay bị từ ch
 it('ẢNH: dòng KHÔNG đổi nhưng ảnh nằm trong thư mục mà dòng khác sắp ghi vào ⇒ không bị đè', function () {
     $owner = feUser('own-risk');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImage('tam.jpg')]);
+    $order = feOrder($owner, $p, [feImage($owner, 'tam.jpg')]);
     $dir = now()->format('FY').'/'.now()->format('d').'/'.$owner->storageFolderSlug().'/'.$order->code;
     $name = '20x30_khong_khung_001.jpg';
 
@@ -591,7 +601,7 @@ it('ẢNH: dòng KHÔNG đổi nhưng ảnh nằm trong thư mục mà dòng kh�
     // Qua API không tạo ra được (dòng mới luôn bị xếp xuống cuối, đổi chỗ dòng thì bị từ chối)
     // nhưng đây là đúng thế trận mà luật "kéo dòng không đổi vào ghi lại" canh giữ.
     $a = $order->items->first();
-    $a->update(['images' => [feImageWith("{$dir}/{$order->code}-02/{$name}", 'DONG-A')]]);
+    $a->update(['images' => [feImageWithin("{$dir}/{$order->code}-02/{$name}", 'DONG-A')]]);
     $n = OrderItem::query()->create([
         'order_id' => $order->id,
         'product_id' => $p->id,
@@ -605,7 +615,7 @@ it('ẢNH: dòng KHÔNG đổi nhưng ảnh nằm trong thư mục mà dòng kh�
         'extra_image_price' => FE_EXTRA,
         'line_total' => $p->price,
         'notes' => 'N',
-        'images' => [feImageWith("{$dir}/{$order->code}-01/{$name}", 'DONG-N')],
+        'images' => [feImageWithin("{$dir}/{$order->code}-01/{$name}", 'DONG-N')],
     ]);
 
     Sanctum::actingAs(feAdmin('risk'));
@@ -628,14 +638,14 @@ it('ẢNH: dòng KHÔNG đổi nhưng ảnh nằm trong thư mục mà dòng kh�
 it('ẢNH: bỏ dòng đầu cùng ngày ⇒ dòng sau dồn lên -01, file cũ ở -02 vẫn được dọn như xưa nay', function () {
     $owner = feUser('own-shift');
     $p = feProduct();
-    $order = feOrder($owner, $p, [feImageWith('a.jpg', 'DONG-A')]);
+    $order = feOrder($owner, $p, [feImageWith($owner, 'a.jpg', 'DONG-A')]);
     $aId = $order->items->first()->id;
 
     Sanctum::actingAs(feAdmin('shift'));
 
     fePut($order, [
-        ['id' => $aId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'A', 'images' => ['/storage/a.jpg']],
-        ['product_id' => $p->id, 'quantity' => 1, 'notes' => 'B', 'images' => [feImageWith('b.jpg', 'DONG-B')]],
+        ['id' => $aId, 'product_id' => $p->id, 'quantity' => 1, 'notes' => 'A', 'images' => ['/storage/'.$owner->draftFolder().'/a.jpg']],
+        ['product_id' => $p->id, 'quantity' => 1, 'notes' => 'B', 'images' => [feImageWith($owner, 'b.jpg', 'DONG-B')]],
     ])->assertOk()->assertJsonPath('status', true);
     $b = $order->fresh()->items->firstWhere('notes', 'B');
     $oldB = $b->images[0];

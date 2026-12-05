@@ -864,7 +864,7 @@ class OrderController extends Controller
         ]);
     }
 
-    public function addDeliveryProof(Request $request, ConfirmDeliveryService $deliveries, int $id): JsonResponse
+    public function addDeliveryProof(ConfirmDeliveryRequest $request, ConfirmDeliveryService $deliveries, int $id): JsonResponse
     {
         try {
             $order = Order::findOrFail($id);

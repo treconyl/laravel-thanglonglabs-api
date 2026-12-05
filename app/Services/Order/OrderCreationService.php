@@ -576,6 +576,13 @@ class OrderCreationService
             'album_lining' => $item['resolved_album_lining'] ?? false,
         ] + $this->pricingAttributes($item);
 
+        // Files this line already points at may be reused when editing even outside the owner's drafts and
+        // this order's folder (a split child keeps its photos in the parent's folder, old lines in legacy drafts).
+        $ownedPaths = $existing === null ? [] : array_map(
+            $this->publicDiskPath(...),
+            array_filter(array_merge((array) $existing->images, (array) $existing->original_images), 'is_string')
+        );
+
         if ($existing) {
             // Đường SỬA ĐƠN: ghi đè dòng đang có, giữ nguyên `id` để mã QR đơn con
             // (`<mã đơn>-ITEM<id>`) đã in trên ảnh vẫn quét ra đúng dòng này.
@@ -609,7 +616,8 @@ class OrderCreationService
             (int) ($item['product_id'] ?? 0),
             $consumedSources,
             $item['client_filenames'] ?? ($existing?->client_filenames ?? null),
-            $movedClientFilenames
+            $movedClientFilenames,
+            $ownedPaths
         );
 
         // Update OrderItem with new image paths and slice breakdown
@@ -1774,7 +1782,9 @@ class OrderCreationService
                     continue;
                 }
 
-                if (Storage::disk('public')->exists($this->publicDiskPath($imageUrl))) {
+                // A photo that is not the owner's counts as missing: same answer whether it exists or not.
+                $path = $this->publicDiskPath($imageUrl);
+                if ($this->isOwnImageSource($path, $owner) && Storage::disk('public')->exists($path)) {
                     $presentQuantity++;
 
                     continue;
@@ -1826,6 +1836,35 @@ class OrderCreationService
         }
 
         return $path;
+    }
+
+    /**
+     * Whether an image may be copied into an order (and its source purged afterwards): it must sit in the
+     * owner's draft folder (walk-in owners also take the anonymous `guest/` retail drafts), in a folder of the
+     * order or its parent (an order code as a directory segment, any layout or day), or be one of
+     * `$ownedPaths`, the files the edited line already points at. `..` and backslashes are refused because the
+     * disk normalises them, which would let a path leave the checked prefix.
+     *
+     * @param  array<int, string|null>  $orderCodes
+     * @param  array<int, string>  $ownedPaths
+     */
+    private function isOwnImageSource(string $relativePath, User $owner, array $orderCodes = [], array $ownedPaths = []): bool
+    {
+        if ($relativePath === '' || str_contains($relativePath, '..') || str_contains($relativePath, '\\')) {
+            return false;
+        }
+
+        if (str_starts_with($relativePath, $owner->draftFolder().'/') || ($owner->is_walk_in && str_starts_with($relativePath, 'guest/'))) {
+            return true;
+        }
+
+        if (in_array($relativePath, $ownedPaths, true)) {
+            return true;
+        }
+
+        $folders = array_slice(explode('/', $relativePath), 0, -1);
+
+        return array_intersect(array_filter($orderCodes), $folders) !== [];
     }
 
     /**
@@ -2066,7 +2105,8 @@ class OrderCreationService
         int $productId = 0,
         array &$consumedSources = [],
         ?array $inputClientFilenames = null,
-        array &$resolvedClientFilenames = []
+        array &$resolvedClientFilenames = [],
+        array $ownedPaths = []
     ): array {
         if (empty($images)) {
             return [];
@@ -2163,7 +2203,8 @@ class OrderCreationService
             // buildMissingImageFilesErrors(), nên tới được đây là có đường tạo đơn
             // nào đó lách qua — phải KÊU, đừng nuốt. Nuốt chính là cách đơn 2600LC
             // ra đời với URL tạm đã chết rồi gửi `_preview.webp` xuống xưởng in.
-            if (! Storage::disk('public')->exists($relativePath)) {
+            // Someone else's photo is refused like a missing one: it would be copied here and then purged.
+            if (! $this->isOwnImageSource($relativePath, $owner, [$orderCode], $ownedPaths) || ! Storage::disk('public')->exists($relativePath)) {
                 Log::error('[OrderCreation] Ảnh không còn trên đĩa lúc dọn vào thư mục đơn', [
                     'order_code' => $orderCode,
                     'item_code' => $itemCode,

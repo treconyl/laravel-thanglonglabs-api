@@ -228,11 +228,12 @@ function cpolAdmin(): User
 }
 
 /** Ảnh phải TỒN TẠI trên đĩa public và nằm dưới `/storage/`. */
-function cpolImage(string $name): string
+function cpolImage(User $owner, string $name): string
 {
-    Storage::disk('public')->put('uploads/'.$name, 'x');
+    $path = $owner->draftFolder().'/uploads/'.$name;
+    Storage::disk('public')->put($path, 'x');
 
-    return '/storage/uploads/'.$name;
+    return '/storage/'.$path;
 }
 
 /**
@@ -438,7 +439,7 @@ it('nhân viên của shop đặt đơn: đơn ăn chính sách của CHỦ và 
 
     Sanctum::actingAs($member);
 
-    $this->postJson('/api/v1/user/orders', cpolOrderPayload($product, cpolImage('dat.jpg')))
+    $this->postJson('/api/v1/user/orders', cpolOrderPayload($product, cpolImage($member, 'dat.jpg')))
         ->assertOk()
         ->assertJsonPath('status', true);
 
@@ -474,7 +475,7 @@ it('admin sửa đơn cũ: tính theo % CHÉP TRÊN ĐƠN, không theo chính s�
             'id' => $item->id,
             'product_id' => $product->id,
             'quantity' => 1,
-            'images' => [cpolImage('s1.jpg'), cpolImage('s2.jpg')],
+            'images' => [cpolImage($owner, 's1.jpg'), cpolImage($owner, 's2.jpg')],
         ]],
     ])->assertOk()->assertJsonPath('status', true);
 
@@ -492,7 +493,7 @@ it('khách tự thêm ảnh vào đơn đang chờ: tính theo % chép trên đ�
     // Đơn đặt lúc khách còn +20%; nay khách đã về 0%.
     $owner = cpolUser('khach-sua', 0);
     $product = cpolProduct(100000, 1, 50000);
-    $first = cpolImage('u1.jpg');
+    $first = cpolImage($owner, 'u1.jpg');
     $order = cpolSnapshotOrder($owner, $product, 20, Order::STATUS_CREATED, $first);
 
     Sanctum::actingAs($owner);
@@ -501,7 +502,7 @@ it('khách tự thêm ảnh vào đơn đang chờ: tính theo % chép trên đ�
     $this->putJson("/api/v1/user/orders/{$order->id}/items", [
         'items' => [[
             'id' => $item->id,
-            'images' => [$first, cpolImage('u2.jpg')],
+            'images' => [$first, cpolImage($owner, 'u2.jpg')],
         ]],
     ])->assertOk()->assertJsonPath('status', true);
 

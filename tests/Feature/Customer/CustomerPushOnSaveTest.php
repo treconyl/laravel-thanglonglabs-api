@@ -21,14 +21,14 @@ uses(RefreshDatabase::class);
  */
 function pushOnSaveStaff(): User
 {
-    return User::forceCreate([
+    return grantPermissions(User::forceCreate([
         'name' => 'Admin đẩy',
         'username' => 'admin-day',
         'email' => 'admin-day@example.com',
         'password' => bcrypt('password'),
         'status' => User::ACTIVE,
         'is_staff' => User::IS_STAFF,
-    ]);
+    ]), 'update-customer');
 }
 
 beforeEach(function () {

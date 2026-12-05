@@ -198,7 +198,8 @@ function pbpOrder(User $owner, array $overrides = [], int $items = 1): Order
 function pbpPlaceOrder(Product $product)
 {
     Storage::fake('public');
-    Storage::disk('public')->put('uploads/pbp.jpg', 'image');
+    $folder = auth()->user()->draftFolder();
+    Storage::disk('public')->put($folder.'/uploads/pbp.jpg', 'image');
 
     return test()->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Giao Shop',
@@ -210,7 +211,7 @@ function pbpPlaceOrder(Product $product)
         'items' => [[
             'product_id' => $product->id,
             'quantity' => 1,
-            'images' => ['/storage/uploads/pbp.jpg'],
+            'images' => ['/storage/'.$folder.'/uploads/pbp.jpg'],
         ]],
     ]);
 }

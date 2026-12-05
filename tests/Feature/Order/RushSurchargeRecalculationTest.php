@@ -135,7 +135,7 @@ function createRushPricingProduct(): Product
 function rushPhotoUrls(int $count): array
 {
     return collect(range(1, $count))
-        ->map(static fn (int $number) => "/storage/uploads/rush-photo-{$number}.jpg")
+        ->map(static fn (int $number) => '/storage/'.auth()->user()->draftFolder()."/uploads/rush-photo-{$number}.jpg")
         ->all();
 }
 
@@ -144,7 +144,7 @@ function seedRushPhotoFiles(int $count): void
     Storage::fake('public');
 
     foreach (range(1, $count) as $number) {
-        Storage::disk('public')->put("uploads/rush-photo-{$number}.jpg", "image-{$number}");
+        Storage::disk('public')->put(auth()->user()->draftFolder()."/uploads/rush-photo-{$number}.jpg", "image-{$number}");
     }
 }
 
@@ -233,11 +233,11 @@ function syncRushOrderAndCapturePayload(Order $order): array
 
 it('tính lại phụ phí gấp khi sửa items làm TĂNG tiền hàng', function () {
     fakeRushBackgroundJobs();
-    seedRushPhotoFiles(13);
 
     // rush_limit = 0 → đơn gấp đầu tiên đã vượt hạn mức → có thu phụ phí.
     $user = createRushCustomer(rushLimit: 0);
     Sanctum::actingAs($user);
+    seedRushPhotoFiles(13);
 
     $order = createRushOrderViaApi(imageCount: 10, rush: true);
 
@@ -263,10 +263,10 @@ it('tính lại phụ phí gấp khi sửa items làm TĂNG tiền hàng', funct
 
 it('tính lại phụ phí gấp khi sửa items làm GIẢM tiền hàng', function () {
     fakeRushBackgroundJobs();
-    seedRushPhotoFiles(13);
 
     $user = createRushCustomer(rushLimit: 0);
     Sanctum::actingAs($user);
+    seedRushPhotoFiles(13);
 
     $order = createRushOrderViaApi(imageCount: 13, rush: true);
 
@@ -291,10 +291,10 @@ it('tính lại phụ phí gấp khi sửa items làm GIẢM tiền hàng', func
 
 it('không tự đẻ phụ phí trên đơn KHÔNG gấp khi sửa items', function () {
     fakeRushBackgroundJobs();
-    seedRushPhotoFiles(13);
 
     $user = createRushCustomer(rushLimit: 0);
     Sanctum::actingAs($user);
+    seedRushPhotoFiles(13);
 
     $order = createRushOrderViaApi(imageCount: 10, rush: false);
 
@@ -316,11 +316,11 @@ it('không tự đẻ phụ phí trên đơn KHÔNG gấp khi sửa items', func
 
 it('giữ phụ phí = 0 cho đơn gấp còn trong hạn mức miễn phí khi sửa items', function () {
     fakeRushBackgroundJobs();
-    seedRushPhotoFiles(13);
 
     // rush_limit = 5, khách chưa dùng đơn gấp nào → miễn phí.
     $user = createRushCustomer(rushLimit: 5);
     Sanctum::actingAs($user);
+    seedRushPhotoFiles(13);
 
     $order = createRushOrderViaApi(imageCount: 10, rush: true);
 
@@ -342,10 +342,10 @@ it('giữ phụ phí = 0 cho đơn gấp còn trong hạn mức miễn phí khi 
 
 it('BẤT BIẾN VÀNG: sau khi sửa items, sum(items[].line_total) === order.total_amount trong payload kế toán', function () {
     fakeRushBackgroundJobs();
-    seedRushPhotoFiles(13);
 
     $user = createRushCustomer(rushLimit: 0);
     Sanctum::actingAs($user);
+    seedRushPhotoFiles(13);
 
     $order = createRushOrderViaApi(imageCount: 10, rush: true);
     updateRushOrderImages($order, 13)->assertOk();
@@ -378,10 +378,10 @@ it('BẤT BIẾN VÀNG: sau khi sửa items, sum(items[].line_total) === order.t
 
 it('updateDelivery vẫn idempotent sau khi sửa items (bỏ tick gấp không bị trừ 2 lần)', function () {
     fakeRushBackgroundJobs();
-    seedRushPhotoFiles(13);
 
     $user = createRushCustomer(rushLimit: 0);
     Sanctum::actingAs($user);
+    seedRushPhotoFiles(13);
 
     $order = createRushOrderViaApi(imageCount: 10, rush: true);
     updateRushOrderImages($order, 13)->assertOk();

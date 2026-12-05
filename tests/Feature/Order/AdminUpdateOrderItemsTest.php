@@ -150,8 +150,9 @@ function makeAdminEditOrder(
  * Ảnh phải TỒN TẠI trên đĩa và nằm trong `/storage/`: request siết đường dẫn (admin
  * chạm được ảnh của mọi cửa hàng) còn `persistOrderItem()` ném lỗi nếu file biến mất.
  */
-function adminEditImage(string $name): string
+function adminEditImage(User $owner, string $name): string
 {
+    $name = $owner->draftFolder().'/'.$name;
     Storage::disk('public')->put($name, 'x');
 
     return '/storage/'.$name;
@@ -170,7 +171,7 @@ function putAdminItems(Order $order, array $images, ?int $quantity = null)
             'id' => $item->id,
             'product_id' => $item->product_id,
             'quantity' => $quantity ?? (int) $item->quantity,
-            'images' => array_map(fn ($n) => adminEditImage($n), $images),
+            'images' => array_map(fn ($n) => adminEditImage($order->user, $n), $images),
         ]],
     ]);
 }

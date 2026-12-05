@@ -102,10 +102,11 @@ function createCopiesProduct(string $categoryName = 'Ảnh Phóng', int $include
 
 function placeCopiesOrder(Product $product, int $quantity, int $uploaded)
 {
+    $folder = auth()->user()->draftFolder();
     $images = [];
     foreach (range(1, $uploaded) as $n) {
-        Storage::disk('public')->put('uploads/copies-'.$n.'.jpg', 'img-'.$n);
-        $images[] = '/storage/uploads/copies-'.$n.'.jpg';
+        Storage::disk('public')->put($folder.'/uploads/copies-'.$n.'.jpg', 'img-'.$n);
+        $images[] = '/storage/'.$folder.'/uploads/copies-'.$n.'.jpg';
     }
 
     return test()->postJson('/api/v1/user/orders', [

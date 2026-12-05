@@ -321,7 +321,7 @@ class RetailOrderController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => $e->getMessage(),
-                'errors' => $e->errors(),
+                'errors' => ['items' => $e->itemErrors()],
             ], 422);
         } catch (Throwable $e) {
             return response()->json([
@@ -337,6 +337,13 @@ class RetailOrderController extends Controller
      */
     public function track(Request $request): JsonResponse
     {
+        if (! RetailChannelConfig::isEnabled()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Kênh đặt in khách lẻ hiện đang tắt.',
+            ], 403);
+        }
+
         $code = Str::upper(trim((string) $request->query('code', '')));
         $phone = preg_replace('/[^0-9]/', '', (string) $request->query('phone', '')) ?? '';
 
@@ -347,9 +354,11 @@ class RetailOrderController extends Controller
             ], 422);
         }
 
+        // Walk-in orders only: a B2B order must never be readable from this public page.
         $order = Order::query()
             ->with(['items.product'])
             ->where('code', $code)
+            ->whereHas('user', fn ($user) => $user->where('is_walk_in', true))
             ->first();
 
         if (! $order) {
@@ -362,7 +371,6 @@ class RetailOrderController extends Controller
         $orderPhones = array_filter([
             preg_replace('/[^0-9]/', '', (string) $order->customer_phone),
             preg_replace('/[^0-9]/', '', (string) $order->delivery_phone),
-            preg_replace('/[^0-9]/', '', (string) ($order->user?->phone ?? '')),
         ]);
 
         if (! in_array($phone, $orderPhones, true)) {
@@ -383,22 +391,17 @@ class RetailOrderController extends Controller
         float $retailMarkupPercent
     ): User {
         return DB::transaction(function () use ($name, $phone, $addressLine, $province, $retailMarkupPercent): User {
-            $existing = User::query()
-                ->where('is_staff', User::IS_USER)
-                ->where('phone', $phone)
-                ->first();
+            $owner = User::query()->where('phone', $phone)->first();
 
-            if ($existing) {
-                if ($existing->is_walk_in) {
-                    $existing->forceFill([
-                        'name' => $name,
-                        'shop_name' => $name,
-                        'payment_before_production' => true,
-                        'price_adjustment' => $retailMarkupPercent,
-                    ])->save();
-                }
+            if ($owner?->is_walk_in && $owner->is_staff === User::IS_USER) {
+                $owner->forceFill([
+                    'name' => $name,
+                    'shop_name' => $name,
+                    'payment_before_production' => true,
+                    'price_adjustment' => $retailMarkupPercent,
+                ])->save();
 
-                return $existing;
+                return $owner;
             }
 
             $customer = User::create([
@@ -406,7 +409,9 @@ class RetailOrderController extends Controller
                 'shop_name' => $name,
                 'username' => 'kl_'.Str::lower(Str::random(8)),
                 'email' => $this->generateWalkInEmail($phone),
-                'phone' => $phone,
+                // `users.phone` is unique: when a shop or staff account already owns it, the walk-in account
+                // goes without (the order keeps the phone) instead of filing a public order under that account.
+                'phone' => $owner ? null : $phone,
                 'password' => Hash::make(Str::random(32)),
                 'is_staff' => User::IS_USER,
                 'is_walk_in' => true,

@@ -322,6 +322,16 @@ class User extends Authenticatable
         return $candidate !== '' ? $candidate : $fallback;
     }
 
+    /**
+     * Draft upload root `u{id}` of the shop owner (sub-accounts share it). Keyed by id, never by `shop_name`:
+     * the customer edits that name, and a shop called "admin" or "December2026" would own the catalog or
+     * every shop's order folders of that month.
+     */
+    public function draftFolder(): string
+    {
+        return 'u'.($this->parentAccount ?: $this)->id;
+    }
+
     public function visibleOrderUserIds(): ?array
     {
         if ($this->is_staff === self::IS_STAFF) {

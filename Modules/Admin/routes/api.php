@@ -119,7 +119,8 @@ Route::middleware(['auth:sanctum', 'admin.permission', 'forbid.shipper'])->prefi
         ->middleware('admin.permission:view-customer');
     Route::get('customer/familiar-carrier-list', [CustomerController::class, 'familiarCarrierList'])
         ->middleware('admin.permission');
-    Route::apiResource('customer', CustomerController::class)->except(['destroy']);
+    Route::apiResource('customer', CustomerController::class)->except(['destroy', 'update']);
+    Route::put('customer/{customer}', [CustomerController::class, 'update'])->middleware('admin.permission:update-customer');
     Route::post('customer/{user}/toggle-priority', [CustomerController::class, 'togglePriority'])
         ->middleware('admin.permission:update-customer');
     Route::post('customer/{user}/toggle-familiar-carrier', [CustomerController::class, 'toggleFamiliarCarrier'])
@@ -172,7 +173,13 @@ Route::middleware(['auth:sanctum', 'admin.permission', 'forbid.shipper'])->prefi
     Route::get('frame-combos/{combo}', [FrameComboController::class, 'show']);
     Route::put('frame-combos/{combo}', [FrameComboController::class, 'update']);
     Route::delete('frame-combos/{combo}', [FrameComboController::class, 'destroy']);
-    Route::apiResource('admin', AdminController::class);
+    // Staff accounts, roles and permissions: the `user` permission module (the "Quản trị" screen).
+    Route::apiResource('admin', AdminController::class)
+        ->middlewareFor('index', 'admin.permission:viewAny-user')
+        ->middlewareFor('show', 'admin.permission:view-user')
+        ->middlewareFor('store', 'admin.permission:create-user')
+        ->middlewareFor('update', 'admin.permission:update-user')
+        ->middlewareFor('destroy', 'admin.permission:delete-user');
     Route::get('products/export', [ProductController::class, 'export']);
     Route::get('products/import-template', [ProductController::class, 'importTemplate']);
     Route::post('products/import', [ProductController::class, 'import']);
@@ -268,8 +275,10 @@ Route::middleware(['auth:sanctum', 'admin.permission', 'forbid.shipper'])->prefi
     Route::apiResource('announcements', AnnouncementController::class);
     Route::get('daily-reports', [DailyReportController::class, 'index']);
     Route::post('daily-reports/orders/{id}/retry-invoice', [DailyReportController::class, 'retryInvoice']);
-    Route::apiResource('roles', RolesController::class);
-    Route::apiResource('permissions', PermissionsController::class);
+    Route::apiResource('roles', RolesController::class)->only(['index', 'show'])->middleware('admin.permission:viewAny-user');
+    Route::apiResource('roles', RolesController::class)->except(['index', 'show'])->middleware('admin.permission:update-user');
+    Route::apiResource('permissions', PermissionsController::class)->only(['index', 'show'])->middleware('admin.permission:viewAny-user');
+    Route::apiResource('permissions', PermissionsController::class)->except(['index', 'show'])->middleware('admin.permission:update-user');
     Route::apiResource('builder', BuilderController::class);
     Route::apiResource('builder.items', BuilderItemController::class);
     Route::post('builder/{builder}/order', [BuilderController::class, 'updateOrder']);
@@ -282,7 +291,10 @@ Route::middleware(['auth:sanctum', 'admin.permission', 'forbid.shipper'])->prefi
 
     // Settings
     Route::prefix('settings')->name('settings.')->group(function () {
-        Route::apiResource('/', SettingController::class)->except(['update']);
+        Route::apiResource('/', SettingController::class)->only(['index', 'show'])->middleware('admin.permission:viewAny-setting');
+    });
+    Route::prefix('settings')->name('settings.')->middleware('admin.permission:update-setting')->group(function () {
+        Route::apiResource('/', SettingController::class)->only(['store', 'destroy']);
         Route::put('update-all', [SettingController::class, 'updateAll']);
         Route::post('update-order', [SettingController::class, 'updateOrder']);
         Route::post('update-field-order', [SettingController::class, 'updateFieldOrder']);
@@ -301,7 +313,8 @@ Route::middleware(['auth:sanctum', 'admin.permission', 'forbid.shipper'])->prefi
         Route::post('read-all', [NotificationController::class, 'markAllAsRead']);
         Route::delete('{id}', [NotificationController::class, 'destroy'])->whereUuid('id');
     });
-    Route::put('wallet/{id}', [WalletController::class, 'update']);
+    // No wallet key exists: top-ups happen from the customer edit form, so they ride on `update-customer`.
+    Route::put('wallet/{id}', [WalletController::class, 'update'])->middleware('admin.permission:update-customer');
     Route::apiResource('tickets', AdminTicketController::class);
 
     // Push notification (FCM) — app nội bộ nhân viên đăng ký device token để nhận đổ chuông.
@@ -310,7 +323,8 @@ Route::middleware(['auth:sanctum', 'admin.permission', 'forbid.shipper'])->prefi
 
     // Trạm Điều Khiển Di Động & AI Ops (chỉ dành cho Quản trị hệ thống super-admin)
     Route::prefix('mobile-ops')->name('mobile-ops.')->group(function () {
-        Route::match(['get', 'post'], 'control-center', [MobileOpsController::class, 'controlCenter']);
+        Route::get('control-center', [MobileOpsController::class, 'controlCenter']);
+        Route::post('control-center', [MobileOpsController::class, 'controlCenter']);
         Route::get('dashboard', [MobileOpsController::class, 'dashboard']);
         Route::post('quick-action', [MobileOpsController::class, 'quickAction']);
         Route::get('order-lookup', [MobileOpsController::class, 'orderLookup']);

@@ -85,13 +85,13 @@ function createCoverNamingAlbum(): Product
  *
  * @return array<int, string>
  */
-function putCoverNamingSheets(int $count): array
+function putCoverNamingSheets(User $user, int $count): array
 {
     $paths = [];
 
     for ($index = 1; $index <= $count; $index++) {
-        Storage::disk('public')->put("uploads/sheet-{$index}.jpg", "sheet-{$index}");
-        $paths[] = "/storage/uploads/sheet-{$index}.jpg";
+        Storage::disk('public')->put($user->draftFolder()."/uploads/sheet-{$index}.jpg", "sheet-{$index}");
+        $paths[] = "/storage/{$user->draftFolder()}/uploads/sheet-{$index}.jpg";
     }
 
     return $paths;
@@ -101,12 +101,14 @@ it('names the album cover ANH-BIA and restarts the sheet numbering at 001', func
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
     Storage::fake('public');
 
+    $user = createCoverNamingUser();
+
     // Ảnh bìa đi qua subfolder `covers` (ImageUploader của trang tạo đơn),
     // ảnh ruột nằm ở thư mục upload thường.
-    Storage::disk('public')->put('cover-naming-user/July2026/28/covers/bia-album.jpg', 'cover');
-    $sheets = putCoverNamingSheets(15);
+    Storage::disk('public')->put($user->draftFolder().'/cover-naming-user/July2026/28/covers/bia-album.jpg', 'cover');
+    $sheets = putCoverNamingSheets($user, 15);
 
-    Sanctum::actingAs(createCoverNamingUser());
+    Sanctum::actingAs($user);
     $product = createCoverNamingAlbum();
 
     $response = test()->postJson('/api/v1/user/orders', [
@@ -119,7 +121,7 @@ it('names the album cover ANH-BIA and restarts the sheet numbering at 001', func
                 'product_id' => $product->id,
                 'quantity' => 1,
                 'images' => [
-                    '/storage/cover-naming-user/July2026/28/covers/bia-album.jpg',
+                    '/storage/'.$user->draftFolder().'/cover-naming-user/July2026/28/covers/bia-album.jpg',
                     ...$sheets,
                 ],
             ],
@@ -145,9 +147,10 @@ it('keeps the ANH-BIA label out of non-cover uploads', function () {
     Storage::fake('public');
 
     // Không có ảnh nào đi qua subfolder `covers` → không tin nào được gắn nhãn bìa.
-    $sheets = putCoverNamingSheets(16);
+    $user = createCoverNamingUser();
+    $sheets = putCoverNamingSheets($user, 16);
 
-    Sanctum::actingAs(createCoverNamingUser());
+    Sanctum::actingAs($user);
     $product = createCoverNamingAlbum();
 
     $response = test()->postJson('/api/v1/user/orders', [

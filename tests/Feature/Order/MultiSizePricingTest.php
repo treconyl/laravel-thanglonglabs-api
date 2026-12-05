@@ -173,21 +173,21 @@ function createBktcProducts(): array
 it('calculates fixed 2-size BKT pricing and saves size breakdown correctly', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
     Storage::fake('public');
+    $user = createMultiSizeTestUser();
 
     foreach (range(1, 10) as $number) {
-        Storage::disk('public')->put("uploads/photo-{$number}.jpg", "image-{$number}");
+        Storage::disk('public')->put($user->draftFolder()."/uploads/photo-{$number}.jpg", "image-{$number}");
     }
 
-    $user = createMultiSizeTestUser();
     $product = createBktProduct();
     Sanctum::actingAs($user);
 
     $size1Images = collect(range(1, 6))
-        ->map(fn ($number) => '/storage/uploads/photo-'.$number.'.jpg')
+        ->map(fn ($number) => '/storage/'.$user->draftFolder().'/uploads/photo-'.$number.'.jpg')
         ->all();
 
     $size2Images = collect(range(7, 10))
-        ->map(fn ($number) => '/storage/uploads/photo-'.$number.'.jpg')
+        ->map(fn ($number) => '/storage/'.$user->draftFolder().'/uploads/photo-'.$number.'.jpg')
         ->all();
 
     $response = $this->postJson('/api/v1/user/orders', [
@@ -222,21 +222,21 @@ it('calculates fixed 2-size BKT pricing and saves size breakdown correctly', fun
 it('calculates dynamic BKTC pricing with up to 3 chosen products and syncs split surcharges', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
     Storage::fake('public');
+    $user = createMultiSizeTestUser();
 
     foreach (range(1, 7) as $number) {
-        Storage::disk('public')->put("uploads/photo-{$number}.jpg", "image-{$number}");
+        Storage::disk('public')->put($user->draftFolder()."/uploads/photo-{$number}.jpg", "image-{$number}");
     }
 
-    $user = createMultiSizeTestUser();
     [$p1, $p2, $p3] = createBktcProducts();
     Sanctum::actingAs($user);
 
     // p1: 1 required, upload 2 (1 extra -> 1 * 7,000 = 7,000)
-    $images1 = ['/storage/uploads/photo-1.jpg', '/storage/uploads/photo-2.jpg'];
+    $images1 = ['/storage/'.$user->draftFolder().'/uploads/photo-1.jpg', '/storage/'.$user->draftFolder().'/uploads/photo-2.jpg'];
     // p2: 1 required, upload 2 (1 extra -> 1 * 8,000 = 8,000)
-    $images2 = ['/storage/uploads/photo-3.jpg', '/storage/uploads/photo-4.jpg'];
+    $images2 = ['/storage/'.$user->draftFolder().'/uploads/photo-3.jpg', '/storage/'.$user->draftFolder().'/uploads/photo-4.jpg'];
     // p3: 2 required, upload 3 (1 extra -> 1 * 9,000 = 9,000)
-    $images3 = ['/storage/uploads/photo-5.jpg', '/storage/uploads/photo-6.jpg', '/storage/uploads/photo-7.jpg'];
+    $images3 = ['/storage/'.$user->draftFolder().'/uploads/photo-5.jpg', '/storage/'.$user->draftFolder().'/uploads/photo-6.jpg', '/storage/'.$user->draftFolder().'/uploads/photo-7.jpg'];
 
     $response = $this->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Test Delivery',
@@ -319,21 +319,21 @@ it('calculates dynamic BKTC pricing with up to 3 chosen products and syncs split
 it('rejects BKTC order if size-specific uploaded images are fewer than required quantity', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
     Storage::fake('public');
+    $user = createMultiSizeTestUser();
 
     // p1 requires 1, upload 0
     // p2 requires 1, upload 1
     // p3 requires 2, upload 2
     foreach (range(1, 3) as $number) {
-        Storage::disk('public')->put("uploads/photo-{$number}.jpg", "image-{$number}");
+        Storage::disk('public')->put($user->draftFolder()."/uploads/photo-{$number}.jpg", "image-{$number}");
     }
 
-    $user = createMultiSizeTestUser();
     [$p1, $p2, $p3] = createBktcProducts();
     Sanctum::actingAs($user);
 
     $images1 = [];
-    $images2 = ['/storage/uploads/photo-1.jpg'];
-    $images3 = ['/storage/uploads/photo-2.jpg', '/storage/uploads/photo-3.jpg'];
+    $images2 = ['/storage/'.$user->draftFolder().'/uploads/photo-1.jpg'];
+    $images3 = ['/storage/'.$user->draftFolder().'/uploads/photo-2.jpg', '/storage/'.$user->draftFolder().'/uploads/photo-3.jpg'];
 
     $response = $this->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Test Delivery',

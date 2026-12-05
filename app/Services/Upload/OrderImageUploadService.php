@@ -13,7 +13,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Lưu ảnh tải lên vào thư mục của SHOP KHÁCH trên disk `public`.
+ * Lưu ảnh tải lên vào thư mục nháp của KHÁCH (`User::draftFolder()`) trên disk `public`.
  *
  * Tách ra từ `Modules\User\Http\Controllers\UploadController` để hai đầu vào
  * dùng chung đúng một logic:
@@ -21,7 +21,7 @@ use Throwable;
  * - admin đặt đơn hộ  → `POST /v1/admin/orders/upload`
  *
  * Nhờ nhận `User $owner` thay vì `Auth::user()`, ảnh admin tải hộ vẫn nằm trong
- * thư mục mang tên shop của KHÁCH chứ không phải của admin đang đăng nhập.
+ * thư mục nháp của KHÁCH chứ không phải của admin đang đăng nhập.
  *
  * KHÔNG dùng `ImageController::storeUploadFile()` (prefix `admin/`) cho ảnh đơn
  * hàng: prefix đó được `CleanupPublicStorage` bảo vệ tuyệt đối nên ảnh của đơn
@@ -34,6 +34,9 @@ class OrderImageUploadService
      * ảnh siêu lớn. Ảnh vượt ngưỡng dùng thẳng file gốc.
      */
     private const MAX_PREVIEW_PIXELS = 50000000;
+
+    /** Stored extensions, as guessed from content. HEIC/HEIF: the walk-in page accepts phone photos. */
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'psd', 'webp', 'tif', 'tiff', 'heic', 'heif'];
 
     /**
      * Lưu một tệp và trả về đường dẫn TƯƠNG ĐỐI trên disk `public`
@@ -72,7 +75,7 @@ class OrderImageUploadService
     ): string {
         $reused = false;
 
-        $safeUser = $owner instanceof User ? $owner->storageFolderSlug() : 'guest';
+        $safeUser = $owner instanceof User ? $owner->draftFolder() : 'guest';
 
         $safeFolder = Str::slug($folder, '_');
         $safeFolder = $safeFolder !== '' ? $safeFolder : 'uploads';
@@ -85,7 +88,12 @@ class OrderImageUploadService
         $baseName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
         $safeBaseName = Str::slug($baseName, '_');
         $safeBaseName = $safeBaseName !== '' ? $safeBaseName : 'upload';
-        $extension = $file->getClientOriginalExtension();
+        // Extension from the bytes, never from the client's name: the public disk serves files by extension
+        // and `mimes:` only sniffs content, so JPEG bytes named `x.html` used to come back as text/html.
+        $extension = strtolower((string) $file->guessExtension());
+        if (! in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
+            throw new RuntimeException('Chỉ nhận tệp ảnh (JPG, PNG, PSD, WEBP, TIFF, HEIC).');
+        }
 
         $directory = $safeUser.'/'.$safeFolder.'/'.$monthFolder.'/'.$dayFolder;
 
@@ -120,12 +128,12 @@ class OrderImageUploadService
             // Không hash được (file tạm lỗi) thì quay về hành vi cũ: thà ghi thừa một
             // bản còn hơn ghi đè nhầm lên ảnh của tấm khác.
             if ($contentHash === '') {
-                $filename = $safeBaseName.($extension ? '.'.$extension : '');
+                $filename = $safeBaseName.'.'.$extension;
 
                 $suffix = 0;
                 while (Storage::disk('public')->exists($directory.'/'.$filename)) {
                     $suffix++;
-                    $filename = $safeBaseName.'_'.$suffix.($extension ? '.'.$extension : '');
+                    $filename = $safeBaseName.'_'.$suffix.'.'.$extension;
                 }
             } else {
                 $filename = $this->uniqueHashedFilename($directory, $safeBaseName, $contentHash, $extension);

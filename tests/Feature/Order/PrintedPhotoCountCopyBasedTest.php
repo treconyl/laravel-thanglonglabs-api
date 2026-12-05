@@ -194,10 +194,11 @@ function printedCountPlaceOrder(Product $product, int $copies, int $uploaded): T
     $user->wallet()->update(['balance' => 1000000]);
     Sanctum::actingAs($user->fresh());
 
+    $folder = $user->draftFolder();
     $images = [];
     foreach (range(1, $uploaded) as $n) {
-        Storage::disk('public')->put('uploads/printed-count-'.$n.'.jpg', 'img-'.$n);
-        $images[] = '/storage/uploads/printed-count-'.$n.'.jpg';
+        Storage::disk('public')->put($folder.'/uploads/printed-count-'.$n.'.jpg', 'img-'.$n);
+        $images[] = '/storage/'.$folder.'/uploads/printed-count-'.$n.'.jpg';
     }
 
     return test()->postJson('/api/v1/user/orders', [

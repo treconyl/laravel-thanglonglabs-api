@@ -28,14 +28,14 @@ uses(RefreshDatabase::class);
  */
 function taxCodeStaff(): User
 {
-    return User::forceCreate([
+    return grantPermissions(User::forceCreate([
         'name' => 'Admin MST',
         'username' => 'admin-mst',
         'email' => 'admin-mst@example.com',
         'password' => bcrypt('password'),
         'status' => User::ACTIVE,
         'is_staff' => User::IS_STAFF,
-    ]);
+    ]), 'update-customer');
 }
 
 /**

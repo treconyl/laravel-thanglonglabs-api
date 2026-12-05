@@ -157,10 +157,13 @@ it('does not copy a neighbour photo into the order folder as the original', func
     ]);
     Storage::fake('public');
 
-    Storage::disk('public')->put(RESOLVE_DIR.'/1_1.jpg', 'ANH CUA LAN TAI KHAC');
-    Storage::disk('public')->put(RESOLVE_DIR.'/1_preview.webp', 'preview');
+    $customer = createResolveCustomer();
+    $dir = $customer->draftFolder().'/'.RESOLVE_DIR;
 
-    Sanctum::actingAs(createResolveCustomer());
+    Storage::disk('public')->put($dir.'/1_1.jpg', 'ANH CUA LAN TAI KHAC');
+    Storage::disk('public')->put($dir.'/1_preview.webp', 'preview');
+
+    Sanctum::actingAs($customer);
 
     test()->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Nguoi nhan',
@@ -170,7 +173,7 @@ it('does not copy a neighbour photo into the order folder as the original', func
         'items' => [[
             'product_id' => createResolveProduct()->id,
             'quantity' => 1,
-            'images' => ['/storage/'.RESOLVE_DIR.'/1_preview.webp'],
+            'images' => ['/storage/'.$dir.'/1_preview.webp'],
         ]],
     ])->assertOk();
 
@@ -179,11 +182,11 @@ it('does not copy a neighbour photo into the order folder as the original', func
     // Không có ảnh gốc thật → thà để trống còn hơn nhận nhầm ảnh người khác.
     expect($item->original_images)->toBeNull()
         // Ảnh hàng xóm phải nằm im tại chỗ, không bị lôi vào đơn.
-        ->and(Storage::disk('public')->exists(RESOLVE_DIR.'/1_1.jpg'))->toBeTrue();
+        ->and(Storage::disk('public')->exists($dir.'/1_1.jpg'))->toBeTrue();
 
     // Không file nào NGOÀI thư mục nháp được mang nội dung của ảnh hàng xóm.
     foreach (Storage::disk('public')->allFiles() as $file) {
-        if (str_starts_with($file, RESOLVE_DIR)) {
+        if (str_starts_with($file, $dir)) {
             continue;
         }
 

@@ -5,7 +5,8 @@ namespace Modules\Admin\Http\Requests\Order;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Nút đỏ "Xác nhận giao" của shipper — `POST /v1/admin/orders/{id}/delivery-proof/confirm`.
+ * Nút đỏ "Xác nhận giao" của shipper — `POST /v1/admin/orders/{id}/delivery-proof/confirm`, and the plain
+ * `POST /v1/admin/orders/{id}/delivery-proof` (the stored file must be an image: it lands on the public disk).
  *
  * Ảnh TUỲ CHỌN (chốt 22/10/2026): không chụp thì server tự gắn nhà xe trong hồ sơ khách.
  * Quyền theo đơn (shipper chỉ chốt đơn gán cho mình) kiểm ở `ConfirmDeliveryService`.

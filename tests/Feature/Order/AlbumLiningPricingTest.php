@@ -112,20 +112,20 @@ function fakeAlbumImages(int $count): array
 {
     Storage::fake('public');
     foreach (range(1, $count) as $number) {
-        Storage::disk('public')->put('uploads/album-'.$number.'.jpg', 'image-'.$number);
+        Storage::disk('public')->put(auth()->user()->draftFolder().'/uploads/album-'.$number.'.jpg', 'image-'.$number);
     }
 
     return collect(range(1, $count))
-        ->map(fn ($number) => '/storage/uploads/album-'.$number.'.jpg')
+        ->map(fn ($number) => '/storage/'.auth()->user()->draftFolder().'/uploads/album-'.$number.'.jpg')
         ->all();
 }
 
 it('charges album lining when sheets exceed threshold and customer opts in', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
 
-    $images = fakeAlbumImages(20); // 20 tờ > 15 (ngưỡng mặc định)
     $user = createAlbumLiningUser();
     Sanctum::actingAs($user);
+    $images = fakeAlbumImages(20); // 20 tờ > 15 (ngưỡng mặc định)
 
     $response = postAlbumOrder($images, albumLining: true);
 
@@ -150,9 +150,9 @@ it('charges album lining when sheets are exactly at threshold and customer opts 
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
 
     // 15 tờ = ngưỡng, có tính lót khi >= 15. Album cần 1 ảnh bìa (`$allowance`), nên 16 ảnh = 15 tờ + bìa.
-    $images = fakeAlbumImages(16);
     $user = createAlbumLiningUser();
     Sanctum::actingAs($user);
+    $images = fakeAlbumImages(16);
 
     $response = postAlbumOrder($images, albumLining: true);
 
@@ -171,9 +171,9 @@ it('charges album lining when sheets are exactly at threshold and customer opts 
 it('always lines the album for free when sheets are below threshold', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
 
-    $images = fakeAlbumImages(14); // 14 tờ < 15 (ngưỡng) -> mặc định có lót, miễn phí
     $user = createAlbumLiningUser();
     Sanctum::actingAs($user);
+    $images = fakeAlbumImages(14); // 14 tờ < 15 (ngưỡng) -> mặc định có lót, miễn phí
 
     $response = postAlbumOrder($images, albumLining: true);
 
@@ -196,9 +196,9 @@ it('lines the album for free below threshold even when the customer opts out', f
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
 
     // Dưới ngưỡng thì lót là mặc định, khách không có quyền bỏ chọn.
-    $images = fakeAlbumImages(14);
     $user = createAlbumLiningUser();
     Sanctum::actingAs($user);
+    $images = fakeAlbumImages(14);
 
     $response = postAlbumOrder($images, albumLining: false);
 
@@ -216,9 +216,9 @@ it('lines the album for free below threshold even when the customer opts out', f
 it('does not charge album lining when customer does not opt in', function () {
     Bus::fake([ComposeOrderImagesJob::class, GenerateOrderRecognitionArtifactsJob::class]);
 
-    $images = fakeAlbumImages(20); // đủ điều kiện số tờ nhưng khách không chọn lót
     $user = createAlbumLiningUser();
     Sanctum::actingAs($user);
+    $images = fakeAlbumImages(20); // đủ điều kiện số tờ nhưng khách không chọn lót
 
     $response = postAlbumOrder($images, albumLining: false);
 

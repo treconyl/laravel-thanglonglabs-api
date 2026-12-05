@@ -112,7 +112,8 @@ function createPhotoEnlargementProduct(
 function postPhotoEnlargementOrder(Product $product, ?string $albumBoxType, int $quantity = 1): TestResponse
 {
     Storage::fake('public');
-    Storage::disk('public')->put('uploads/photo-1.jpg', 'image-1');
+    $folder = auth()->user()->draftFolder();
+    Storage::disk('public')->put($folder.'/uploads/photo-1.jpg', 'image-1');
 
     return test()->postJson('/api/v1/user/orders', [
         'delivery_name' => 'Test Delivery',
@@ -124,7 +125,7 @@ function postPhotoEnlargementOrder(Product $product, ?string $albumBoxType, int 
                 'product_id' => $product->id,
                 'quantity' => $quantity,
                 'album_box_type' => $albumBoxType,
-                'images' => ['/storage/uploads/photo-1.jpg'],
+                'images' => ['/storage/'.$folder.'/uploads/photo-1.jpg'],
             ],
         ],
     ]);
@@ -359,11 +360,12 @@ it('ignores the photo box type outside Ảnh Phóng', function () {
 function postPhotoEnlargementOrderWith(Product $product, int $packageQuantity, int $imageCount): TestResponse
 {
     Storage::fake('public');
+    $folder = auth()->user()->draftFolder();
 
     $images = [];
     for ($i = 1; $i <= $imageCount; $i++) {
-        Storage::disk('public')->put("uploads/photo-{$i}.jpg", "image-{$i}");
-        $images[] = "/storage/uploads/photo-{$i}.jpg";
+        Storage::disk('public')->put("{$folder}/uploads/photo-{$i}.jpg", "image-{$i}");
+        $images[] = "/storage/{$folder}/uploads/photo-{$i}.jpg";
     }
 
     return test()->postJson('/api/v1/user/orders', [
@@ -485,10 +487,11 @@ it('HỘP ALBUM vẫn đếm theo BỘ, không theo tờ — hai loại hộp ha
     ]);
 
     Storage::fake('public');
+    $folder = auth()->user()->draftFolder();
     $images = [];
     for ($i = 1; $i <= 12; $i++) {
-        Storage::disk('public')->put("uploads/sheet-{$i}.jpg", "sheet-{$i}");
-        $images[] = "/storage/uploads/sheet-{$i}.jpg";
+        Storage::disk('public')->put("{$folder}/uploads/sheet-{$i}.jpg", "sheet-{$i}");
+        $images[] = "/storage/{$folder}/uploads/sheet-{$i}.jpg";
     }
 
     $response = $this->postJson('/api/v1/user/orders', [

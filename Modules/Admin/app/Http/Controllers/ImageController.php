@@ -88,13 +88,18 @@ class ImageController extends Controller
         $monthFolder = $now->format('FY');
         $dayFolder = $now->format('d');
 
-        $extension = strtolower(trim((string) $file->getClientOriginalExtension()));
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'bmp', 'psd', 'tif', 'tiff', 'ico', 'heic', 'heif', 'avif'];
-        if ($extension === '' || ! in_array($extension, $allowedExtensions, true)) {
+        // The public disk serves files by extension, so it comes from the bytes and never allows svg: an svg
+        // (or any bytes named `.svg`) would run script on the api origin. Unidentified bytes keep the client's
+        // extension, which must still be a raster format.
+        $mime = strtolower((string) $file->getMimeType());
+        $extension = $mime === 'application/octet-stream'
+            ? strtolower(trim((string) $file->getClientOriginalExtension()))
+            : strtolower((string) $file->guessExtension());
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'psd', 'tif', 'tiff', 'ico', 'heic', 'heif', 'avif'];
+        if (! in_array($extension, $allowedExtensions, true)) {
             throw new \RuntimeException('Định dạng tệp không hợp lệ. Chỉ chấp nhận file ảnh.');
         }
 
-        $mime = strtolower((string) $file->getMimeType());
         if ($mime !== '' && ! str_starts_with($mime, 'image/') && ! in_array($mime, ['application/octet-stream', 'application/x-photoshop'], true)) {
             throw new \RuntimeException('Loại tệp (MIME) không hợp lệ. Chỉ chấp nhận file ảnh.');
         }

@@ -45,6 +45,10 @@ class AdminController extends Controller
      */
     public function store(CreateAdminRequest $request): JsonResponse
     {
+        if ($denied = $this->denySuperAdminEscalation($request)) {
+            return $denied;
+        }
+
         DB::beginTransaction();
 
         try {
@@ -99,11 +103,15 @@ class AdminController extends Controller
      */
     public function update(UpdateAdminRequest $request, $id): JsonResponse
     {
+        $user = User::where('is_staff', User::IS_STAFF)->findOrFail($id);
+
+        if ($denied = $this->denySuperAdminEscalation($request, $user)) {
+            return $denied;
+        }
+
         DB::beginTransaction();
 
-        $user = User::where('is_staff', User::IS_STAFF)->findOrFail($id);
         try {
-            $user = User::where('is_staff', User::IS_STAFF)->findOrFail($id);
 
             $data = [
                 'name' => $request->input('name'),
@@ -145,9 +153,13 @@ class AdminController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $data = User::where('is_staff', User::IS_STAFF)->findOrFail($id);
+
+        if ($denied = $this->denySuperAdminEscalation($request, $data)) {
+            return $denied;
+        }
 
         $data->delete();
 

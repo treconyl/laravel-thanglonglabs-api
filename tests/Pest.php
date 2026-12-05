@@ -2,6 +2,9 @@
 
 use App\Jobs\CreateAccountantInvoiceJob;
 use App\Models\Order;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -59,4 +62,16 @@ function setSettingFieldValue(
             'value' => (string) $value,
         ], $attributes),
     );
+}
+
+/** Give a staff test user a fresh role holding the given `permissions.key`s (what `admin.permission:<key>` checks). */
+function grantPermissions(User $user, string ...$keys): User
+{
+    $role = Role::query()->create(['name' => 'test-role-'.$user->id.'-'.uniqid(), 'description' => 'test']);
+    foreach ($keys as $key) {
+        $role->permissions()->attach(Permission::query()->firstOrCreate(['key' => $key], ['name' => $key])->id);
+    }
+    $user->roles()->attach($role->id);
+
+    return $user;
 }

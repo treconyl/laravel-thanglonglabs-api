@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 class Announcement extends Model
 {
@@ -32,6 +35,23 @@ class Announcement extends Model
         'show_popup' => 'boolean',
         'published_at' => 'datetime',
     ];
+
+    /**
+     * The body is staff-written HTML shown to every customer: store it filtered (safe formatting, links and
+     * images kept; scripts, on* handlers and javascript: URLs dropped), whichever path writes it.
+     */
+    protected function content(): Attribute
+    {
+        return Attribute::set(fn (?string $html): ?string => $html === null ? null : (new HtmlSanitizer(
+            (new HtmlSanitizerConfig)
+                ->allowSafeElements()
+                ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
+                ->allowRelativeLinks()
+                ->allowMediaSchemes(['http', 'https'])
+                ->allowRelativeMedias()
+                ->withMaxInputLength(-1)
+        ))->sanitize($html));
+    }
 
     public function scopeKeywords($query, $keywords)
     {

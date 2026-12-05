@@ -4585,9 +4585,10 @@ class OrderController extends Controller
             // Sao chép file preview của đơn gốc sang thư mục nháp tạm riêng (`reprint_tmp`)
             // để `OrderCreationService::purgeConsumedDraftSources()` chỉ xoá file tạm này
             // và TUYỆT ĐỐI KHÔNG xoá mất file `_preview.webp` của đơn gốc!
+            /** @var User $owner */
             $owner = ($auth->parent_user_id && $auth->parentAccount) ? $auth->parentAccount : $auth;
             $tmpUuid = Str::lower((string) Str::ulid());
-            $tmpRelativePath = $owner->storageFolderSlug().'/orders/reprint_tmp/'.$tmpUuid.'_preview.webp';
+            $tmpRelativePath = $owner->draftFolder().'/orders/reprint_tmp/'.$tmpUuid.'_preview.webp';
             if (! $disk->copy($sourceRelativePath, $tmpRelativePath)) {
                 return $this->apiResponse(false, 'Không thể khởi tạo tệp ảnh tạm cho đơn in thêm.');
             }
