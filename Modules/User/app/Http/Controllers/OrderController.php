@@ -232,10 +232,12 @@ class OrderController extends Controller
             return $this->apiResponse(false, 'Chỉ tài khoản chủ cửa hàng mới xem được hoá đơn.');
         }
 
+        // Settings rows exist with value '' until an admin fills them, so `?:` (not a `??`
+        // default) falls through to env: legal name, then the brand name as a last resort.
         $company = [
-            'name' => get_setting_from_cache('company_name', config('company.legal_name')),
-            'address' => get_setting_from_cache('company_address', ''),
-            'phone' => get_setting_from_cache('company_phone', ''),
+            'name' => get_setting_from_cache('company_name') ?: config('company.legal_name') ?: config('brand.name'),
+            'address' => get_setting_from_cache('company_address') ?: config('company.address'),
+            'phone' => get_setting_from_cache('company_phone') ?: '',
         ];
 
         $lines = $this->buildInvoiceLines($order);

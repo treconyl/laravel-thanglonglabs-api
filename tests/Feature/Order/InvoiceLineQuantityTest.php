@@ -157,7 +157,9 @@ it('gộp hai dòng cùng mã thành một và in SỐ ẢNH IN RA — đơn 260
         ->and($data['discountTotal'])->toBe(0)
         ->and($data['total'])->toBe(875000);
 
-    expect($html)->toContain('5,00')
+    // Whole quantities print as integers, not "5,00".
+    expect($html)->toContain('<td class="num">5</td>')
+        ->and($html)->not->toContain('5,00')
         ->and($html)->toContain('875.000')
         ->and($html)->not->toContain('- 60x90');
 });
@@ -748,7 +750,7 @@ it('gộp đúng 6 chiếc khi khách gửi 3 ảnh mỗi ảnh ×2 bản — đ
         ->and($data['lines'][0]['name'])->toBe('IN2030LUAMIN');
 
     expect($data['total'])->toBe(96000);
-    expect($html)->toContain('6,00')->and($html)->toContain('96.000');
+    expect($html)->toContain('<td class="num">6</td>')->and($html)->toContain('96.000');
 });
 
 /**

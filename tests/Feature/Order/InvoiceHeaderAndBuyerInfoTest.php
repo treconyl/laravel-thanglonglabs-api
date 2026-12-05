@@ -149,7 +149,7 @@ it('không in nhãn địa chỉ cụt lủn khi setting field công ty còn tr�
 
 it('in "Tên lô hàng" bằng couple_name ngay dưới họ tên người mua hàng', function () {
     $owner = createInvoiceHeaderOwner('-couple');
-    $order = createInvoiceHeaderOrder($owner, ['couple_name' => 'Minh & Lan']);
+    $order = createInvoiceHeaderOrder($owner, ['couple_name' => 'Minh & Lan', 'province' => 'Hà Nội']);
 
     Sanctum::actingAs($owner);
 
@@ -290,4 +290,37 @@ it('vẫn bổ sung mảnh còn THIẾU chứ không cắt cụt địa chỉ', 
     [, $data] = renderInvoiceHeaderHtmlFor($order);
 
     expect($data['customerAddress'])->toBe('SỐ 7 PHỐ HUẾ, HÀ NỘI');
+});
+
+it('ẩn hẳn dòng địa chỉ / điện thoại người mua khi trống, không in nhãn kèm "-"', function () {
+    $owner = createInvoiceHeaderOwner('-nocontact');
+    $order = createInvoiceHeaderOrder($owner);
+
+    Sanctum::actingAs($owner);
+
+    [$html, $data] = renderInvoiceHeaderHtmlFor($order);
+
+    expect($data['customerAddress'])->toBeEmpty()
+        ->and($data['customerPhone'])->toBeEmpty();
+    expect($html)->not->toContain('Địa chỉ người mua:')
+        ->and($html)->not->toContain('Điện thoại:')
+        ->and($html)->toContain('Họ tên người mua hàng:');
+});
+
+it('"Đơn vị bán hàng" rơi về COMPANY_LEGAL_NAME rồi tên thương hiệu khi setting còn trống', function () {
+    setCompanyInfoSettings(['company_name' => '']);
+    config(['company.legal_name' => '', 'brand.name' => 'Brand Test']);
+
+    $owner = createInvoiceHeaderOwner('-seller');
+    $order = createInvoiceHeaderOrder($owner);
+
+    Sanctum::actingAs($owner);
+
+    [$html, $data] = renderInvoiceHeaderHtmlFor($order);
+    expect($data['company']['name'])->toBe('Brand Test');
+    expect($html)->toContain('Đơn vị bán hàng:');
+
+    config(['company.legal_name' => 'Legal Test Co']);
+    [, $data] = renderInvoiceHeaderHtmlFor($order);
+    expect($data['company']['name'])->toBe('Legal Test Co');
 });
