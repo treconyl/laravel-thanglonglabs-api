@@ -51,7 +51,7 @@ class UserSeeder extends Seeder
             ],
             [
                 'name' => 'Tester',
-                'email' => 'user@example.com',
+                'email' => 'user@gmail.com',
                 'password' => bcrypt('password'),
                 'email_verified_at' => now(),
                 'image' => null,
@@ -71,7 +71,7 @@ class UserSeeder extends Seeder
         $users = User::whereIn('email', [
             'superadmin@gmail.com',
             'admin@example.com',
-            'user@example.com',
+            'user@gmail.com',
         ])->get();
 
         foreach ($users as $user) {
