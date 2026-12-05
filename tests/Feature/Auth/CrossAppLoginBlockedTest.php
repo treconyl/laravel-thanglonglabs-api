@@ -44,9 +44,11 @@ it('chặn tài khoản nhân viên đăng nhập vào app khách', function () 
         'password' => 'password123',
     ]);
 
-    $response->assertForbidden()
+    // Same answer as a wrong password: the customer app must not reveal staff emails.
+    $response->assertStatus(422)
         ->assertJsonPath('status', false)
-        ->assertJsonPath('message', AuthController::STAFF_LOGIN_BLOCKED_MESSAGE);
+        ->assertJsonPath('code', 'credentials')
+        ->assertJsonPath('message', 'Thông tin đăng nhập không đúng.');
 
     // Quan trọng hơn cả thông báo: KHÔNG được phát token nào.
     expect($staff->tokens()->count())->toBe(0);
@@ -71,9 +73,21 @@ it('chặn tài khoản khách đăng nhập trang quản trị', function () {
         'password' => 'password123',
     ])->assertOk()
         ->assertJsonPath('status', false)
-        ->assertJsonPath('message', 'Bạn không có quyền quản trị.');
+        ->assertJsonPath('message', 'Thông tin đăng nhập không đúng.');
 
     expect($customer->tokens()->count())->toBe(0);
+});
+
+it('khách đang chờ duyệt vào trang quản trị cũng chỉ nhận lỗi đăng nhập chung', function () {
+    $customer = createLoginProbeUser('-admin-pending', User::IS_USER);
+    $customer->forceFill(['status' => User::PENDING])->save();
+
+    $this->postJson('/api/v1/admin/login', [
+        'email' => $customer->email,
+        'password' => 'password123',
+    ])->assertOk()
+        ->assertJsonPath('status', false)
+        ->assertJsonPath('message', 'Thông tin đăng nhập không đúng.');
 });
 
 it('sai mật khẩu vẫn báo lỗi đăng nhập chung, không lộ đây là tài khoản nhân viên', function () {
@@ -99,9 +113,9 @@ it('nhân viên chưa xác thực email cũng bị chặn, không rơi vào nhá
     $this->postJson('/api/v1/user/login', [
         'login' => $staff->email,
         'password' => 'password123',
-    ])->assertForbidden()
-        ->assertJsonPath('status', false)
-        ->assertJsonPath('message', AuthController::STAFF_LOGIN_BLOCKED_MESSAGE);
+    ])->assertStatus(422)
+        ->assertJsonPath('code', 'credentials')
+        ->assertJsonPath('message', 'Thông tin đăng nhập không đúng.');
 
     expect($staff->tokens()->count())->toBe(0);
 });

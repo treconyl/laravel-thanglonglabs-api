@@ -186,7 +186,7 @@ class SocialAuthController extends Controller
             // login mật khẩu, nếu không chốt kia thành vô nghĩa. Đây CHÍNH LÀ đường
             // mà the owner account đã dùng (token `auth_token`, abilities `["*"]`).
             if ($user->is_staff === User::IS_STAFF) {
-                return $this->finishWithError($spaRedirect, 'staff', AuthController::STAFF_LOGIN_BLOCKED_MESSAGE);
+                return $this->finishWithError($spaRedirect, 'failed', AuthController::STAFF_LOGIN_BLOCKED_MESSAGE);
             }
 
             $newToken = $user->createToken('auth_token');

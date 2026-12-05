@@ -30,7 +30,9 @@ class AuthController extends Controller
             ->where('email', $email)
             ->first();
 
-        if (! $user || ! Hash::check($password, $user->password)) {
+        // A customer account gets the same answer as a wrong password: the admin login must
+        // not reveal which emails exist as customers, nor their approval status.
+        if (! $user || ! Hash::check($password, $user->password) || $user->is_staff !== 'staff') {
             return $this->apiResponse(false, 'Thông tin đăng nhập không đúng.');
         }
 
@@ -43,10 +45,6 @@ class AuthController extends Controller
                 'banned' => 'Tài khoản của bạn đã bị khóa. Không thể truy cập.',
                 default => 'Trạng thái tài khoản không hợp lệ.',
             });
-        }
-
-        if ($user->is_staff !== 'staff') {
-            return $this->apiResponse(false, 'Bạn không có quyền quản trị.');
         }
 
         $deviceName = $request->header('X-Device-Name')

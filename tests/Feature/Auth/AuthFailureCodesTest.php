@@ -37,7 +37,7 @@ it('codes every login refusal', function (array $overrides, string $password, in
         ->assertJsonPath('code', $code);
 })->with([
     'wrong password' => [[], 'wrong-password', 422, 'credentials'],
-    'staff account' => [['is_staff' => User::IS_STAFF], 'password123', 403, 'staff'],
+    'staff account' => [['is_staff' => User::IS_STAFF], 'password123', 422, 'credentials'],
     'unverified email' => [['email_verified_at' => null], 'password123', 403, 'unverified'],
     'pending approval' => [['status' => User::PENDING], 'password123', 403, 'pending'],
     'suspended' => [['status' => User::INACTIVE], 'password123', 403, 'locked'],

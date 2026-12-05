@@ -212,7 +212,7 @@ it('lỗi Google gửi kèm mã cố định để app khách hiện câu cố �
     'chờ duyệt' => [['status' => User::PENDING], 'pending'],
     'tạm ngưng' => [['status' => User::INACTIVE], 'locked'],
     'bị khoá' => [['status' => User::BANNED], 'locked'],
-    'nhân viên' => [['is_staff' => User::IS_STAFF], 'staff'],
+    'nhân viên' => [['is_staff' => User::IS_STAFF], 'failed'],
 ]);
 
 it('Google lỗi bất ngờ thì mã failed', function () {

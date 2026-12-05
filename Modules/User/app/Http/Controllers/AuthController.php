@@ -50,7 +50,8 @@ class AuthController extends Controller
      * cổng khách phát ra luôn là `["*"]`. Vì vậy chặn ở đây không đụng tới giao hàng.
      * Đừng "nới" chốt này cho app RN — nó không cần.
      */
-    public const STAFF_LOGIN_BLOCKED_MESSAGE = 'Tài khoản nhân viên vui lòng đăng nhập tại trang quản trị.';
+    /** Staff accounts get the wrong-credentials answer: the customer app must not reveal staff emails. */
+    public const STAFF_LOGIN_BLOCKED_MESSAGE = 'Thông tin đăng nhập không đúng.';
 
     /** TTL OTP (phút) */
     protected int $otpTtlMinutes = 10;
@@ -133,15 +134,11 @@ class AuthController extends Controller
                 fn ($query) => $query->where('phone', $login),
             )
             ->first();
-        if (! $user || ! Hash::check($password, $user->password)) {
-            return $this->refuse('credentials', 'Thông tin đăng nhập không đúng.');
+        if (! $user || ! Hash::check($password, $user->password) || $user->is_staff === User::IS_STAFF) {
+            return $this->refuse('credentials', self::STAFF_LOGIN_BLOCKED_MESSAGE);
         }
 
         RateLimiter::clear($throttleKey);
-
-        if ($user->is_staff === User::IS_STAFF) {
-            return $this->refuse('staff', self::STAFF_LOGIN_BLOCKED_MESSAGE, 403);
-        }
 
         if (empty($user->email_verified_at)) {
             return $this->refuse('unverified', 'Email của bạn chưa được xác minh. Vui lòng kiểm tra hộp thư để lấy mã xác minh.', 403, [
