@@ -67,15 +67,19 @@ function fakeGoogleCallbackUser(string $googleId, string $googleEmail): void
     Socialite::shouldReceive('driver')->with('google')->andReturn($driver);
 }
 
-/** Gọi callback web, trả về query của URL SPA mà API redirect tới (`token` hoặc `error`). */
-function googleCallback($test): array
+/**
+ * Gọi callback web, trả về query của URL SPA mà API redirect tới (`token` hoặc `error` + `code`).
+ * `$spaRedirect` đi qua cả `state` lẫn query (cả hai do client viết); đích luôn phải là FRONTEND_URL.
+ */
+function googleCallback($test, ?string $spaRedirect = null): array
 {
-    $state = base64_encode(json_encode(['spa_redirect' => 'https://spa.test']));
-    $location = (string) $test->get('/api/v1/user/social/google/callback?state='.urlencode($state))
+    $spaRedirect ??= config('app.frontend_url');
+    $state = base64_encode(json_encode(['spa_redirect' => $spaRedirect]));
+    $location = (string) $test->get('/api/v1/user/social/google/callback?state='.urlencode($state).'&spa_redirect='.urlencode($spaRedirect))
         ->assertRedirect()
         ->headers->get('Location');
 
-    expect($location)->toStartWith('https://spa.test/api/common/social/callback?');
+    expect($location)->toStartWith(config('app.frontend_url').'/api/common/social/callback?');
     parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
 
     return $query;
@@ -125,6 +129,7 @@ it('liên kết nằm ở tài khoản mang email KHÁC mà chưa xác nhận th
     $query = googleCallback($this);
 
     expect($query['error'] ?? null)->toBe(SocialAuthController::LINKED_EMAIL_MISMATCH_MESSAGE)
+        ->and($query['code'] ?? null)->toBe('email_mismatch')
         ->and($query)->not->toHaveKey('token')
         ->and($linked->tokens()->count())->toBe(0)
         ->and($owner->tokens()->count())->toBe(0)
@@ -189,8 +194,77 @@ it('Google hoàn toàn mới vẫn tạo tài khoản CHỜ DUYỆT như cũ, kh
     $created = User::query()->where('email', 'hoan-toan-moi@gmail.com')->sole();
     expect($created->status)->toBe(User::PENDING)
         ->and($query['error'] ?? null)->toBe('Đăng ký của bạn đang chờ duyệt. Vui lòng chờ xác nhận.')
+        ->and($query['code'] ?? null)->toBe('pending')
         ->and(SocialAccount::query()->where('provider_id', 'g-fresh')->value('user_id'))->toEqual($created->id);
 });
+
+it('lỗi Google gửi kèm mã cố định để app khách hiện câu cố định, không hiện chữ trên URL', function (array $overrides, string $code) {
+    $customer = googleLinkUser('code-'.$code, 'ma-'.$code.'@gmail.com', $overrides);
+    googleLink($customer, 'g-code-'.$code, 'ma-'.$code.'@gmail.com');
+    fakeGoogleCallbackUser('g-code-'.$code, 'ma-'.$code.'@gmail.com');
+
+    $query = googleCallback($this);
+
+    expect($query['code'] ?? null)->toBe($code)
+        ->and($query['error'] ?? '')->not->toBe('')
+        ->and($customer->tokens()->count())->toBe(0);
+})->with([
+    'chờ duyệt' => [['status' => User::PENDING], 'pending'],
+    'tạm ngưng' => [['status' => User::INACTIVE], 'locked'],
+    'bị khoá' => [['status' => User::BANNED], 'locked'],
+    'nhân viên' => [['is_staff' => User::IS_STAFF], 'staff'],
+]);
+
+it('Google lỗi bất ngờ thì mã failed', function () {
+    $driver = Mockery::mock(GoogleProvider::class);
+    $driver->shouldReceive('stateless')->andReturnSelf();
+    $driver->shouldReceive('redirectUrl')->andReturnSelf();
+    $driver->shouldReceive('user')->andThrow(new RuntimeException('boom'));
+    Socialite::shouldReceive('driver')->with('google')->andReturn($driver);
+
+    expect(googleCallback($this)['code'] ?? null)->toBe('failed');
+});
+
+/** Đích do client viết (`spa_redirect` / `state`): chỉ FRONTEND_URL được nhận token. */
+dataset('spa_redirect lạ', [
+    'https://app.example.test.evil.com',
+    'https://evil.com/?x=https://app.example.test',
+    '//evil.com',
+    'https://app.example.test@evil.com',
+    'javascript:alert(1)',
+    'https:\\\\evil.com',
+    'https://app.example.test\\@evil.com',
+    'http://app.example.test',
+    'https://app.example.test:8443',
+]);
+
+it('token chỉ về FRONTEND_URL, spa_redirect lạ ở callback bị bỏ qua', function (string $spaRedirect) {
+    $customer = googleLinkUser('redir-'.md5($spaRedirect), 'redir-'.md5($spaRedirect).'@gmail.com');
+    fakeGoogleCallbackUser('g-redir-'.md5($spaRedirect), $customer->email);
+
+    // googleCallback() khẳng định Location bắt đầu bằng FRONTEND_URL.
+    expect(googleCallback($this, $spaRedirect))->toHaveKey('token');
+})->with('spa_redirect lạ');
+
+it('FRONTEND_URL đúng thì nhận token như cũ', function () {
+    expect(config('app.frontend_url'))->toBe('https://app.example.test');
+    $customer = googleLinkUser('redir-ok', 'redir-ok@gmail.com');
+    fakeGoogleCallbackUser('g-redir-ok', 'redir-ok@gmail.com');
+
+    expect(googleCallback($this, 'https://app.example.test'))->toHaveKey('token');
+});
+
+it('bước sang Google không mang spa_redirect lạ đi theo', function (string $spaRedirect) {
+    config(['services.google.client_id' => 'test-client-id', 'services.google.client_secret' => 'x', 'services.google.redirect' => 'https://api.example.test/api/v1/user/social/google/callback']);
+
+    $location = (string) $this->get('/api/v1/user/social/google?spa_redirect='.urlencode($spaRedirect))
+        ->assertRedirect()
+        ->headers->get('Location');
+    parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+
+    expect(parse_url($location, PHP_URL_HOST))->toBe('accounts.google.com')
+        ->and(urldecode($location).base64_decode((string) ($query['state'] ?? '')))->not->toContain('evil.com');
+})->with(['https://evil.com', 'https://app.example.test.evil.com', '//evil.com']);
 
 it('One Tap cũng chặn liên kết lệch email chưa xác nhận', function () {
     $linked = googleLinkUser('onetap-linked', 'khach-b4@gmail.com');

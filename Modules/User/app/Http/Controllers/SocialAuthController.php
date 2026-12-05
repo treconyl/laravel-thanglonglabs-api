@@ -38,33 +38,27 @@ class SocialAuthController extends Controller
         $this->activityService = $activityService;
     }
 
-    /** Lấy URL SPA callback (ưu tiên query spa_redirect, fallback env/config) */
-    protected function spaRedirectUrl(Request $request): string
+    /**
+     * Where the login token is sent: always the configured user app, never a client-supplied URL.
+     * The old `spa_redirect` query / unsigned `state` let `?spa_redirect=https://evil.example` receive the token.
+     */
+    protected function spaRedirectUrl(): string
     {
-        return (string) ($request->query('spa_redirect')
-            ?? config('app.frontend_url')
-            ?? env('FRONTEND_URL', '/'));
+        return (string) config('app.frontend_url');
     }
 
-    /** Redirect sang provider (stateless), nhúng state chứa spa_redirect */
+    /** Redirect sang provider (stateless) */
     public function redirectToProvider(Request $request, string $provider): RedirectResponse
     {
         if (! in_array($provider, $this->providers, true)) {
             abort(404, 'Nhà cung cấp đăng nhập không được hỗ trợ.');
         }
 
-        $spaRedirect = $this->spaRedirectUrl($request);
-        $state = base64_encode(json_encode([
-            'spa_redirect' => $spaRedirect,
-            'nonce' => Str::random(16),
-            'ts' => time(),
-        ]));
-
         /** @var AbstractProvider $driver */
         $driver = Socialite::driver($provider);
 
         return $driver->stateless()
-            ->with(['state' => $state, 'prompt' => 'select_account'])
+            ->with(['prompt' => 'select_account'])
             ->redirectUrl(config("services.$provider.redirect"))
             ->redirect();
     }
@@ -76,9 +70,7 @@ class SocialAuthController extends Controller
             abort(404, 'Nhà cung cấp đăng nhập không được hỗ trợ.');
         }
 
-        $stateRaw = (string) $request->query('state', '');
-        $state = $this->parseState($stateRaw);
-        $spaRedirect = $state['spa_redirect'] ?? $this->spaRedirectUrl($request);
+        $spaRedirect = $this->spaRedirectUrl();
         $refCode = trim((string) ($request->query('ref') ?? $request->cookie('affiliate_ref', '')));
         $referrer = $refCode !== '' ? User::where('affiliate_code', $refCode)->first() : null;
 
@@ -97,7 +89,7 @@ class SocialAuthController extends Controller
             $avatar = (string) ($googleUser->getAvatar() ?? '');
 
             if ($providerId === '' || $providerEmail === '') {
-                return $this->finishWithError($spaRedirect, 'Tài khoản đăng nhập thiếu mã định danh hoặc email.');
+                return $this->finishWithError($spaRedirect, 'failed', 'Tài khoản đăng nhập thiếu mã định danh hoặc email.');
             }
 
             [$user, $createdFresh, $social] = DB::transaction(function () use (
@@ -176,7 +168,7 @@ class SocialAuthController extends Controller
             if ($this->linkedEmailMismatch($social, $user, $providerEmail)) {
                 $this->logBlockedSocialLogin($request, $provider, $social, $user, $providerEmail);
 
-                return $this->finishWithError($spaRedirect, self::LINKED_EMAIL_MISMATCH_MESSAGE);
+                return $this->finishWithError($spaRedirect, 'email_mismatch', self::LINKED_EMAIL_MISMATCH_MESSAGE);
             }
 
             if ((string) $user->status !== User::ACTIVE) {
@@ -187,14 +179,14 @@ class SocialAuthController extends Controller
                     default => 'Trạng thái tài khoản không hợp lệ.',
                 };
 
-                return $this->finishWithError($spaRedirect, $msg);
+                return $this->finishWithError($spaRedirect, (string) $user->status === User::PENDING ? 'pending' : 'locked', $msg);
             }
 
             // Đăng nhập Google là đường vòng vào app khách — phải chặn staff y như
             // login mật khẩu, nếu không chốt kia thành vô nghĩa. Đây CHÍNH LÀ đường
             // mà the owner account đã dùng (token `auth_token`, abilities `["*"]`).
             if ($user->is_staff === User::IS_STAFF) {
-                return $this->finishWithError($spaRedirect, AuthController::STAFF_LOGIN_BLOCKED_MESSAGE);
+                return $this->finishWithError($spaRedirect, 'staff', AuthController::STAFF_LOGIN_BLOCKED_MESSAGE);
             }
 
             $newToken = $user->createToken('auth_token');
@@ -224,7 +216,7 @@ class SocialAuthController extends Controller
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return $this->finishWithError($spaRedirect, 'Xác thực thất bại. Vui lòng thử lại.');
+            return $this->finishWithError($spaRedirect, 'failed', 'Xác thực thất bại. Vui lòng thử lại.');
         }
     }
 
@@ -592,18 +584,6 @@ class SocialAuthController extends Controller
         return Str::substr(substr($email, 0, $at), 0, 2).'***'.substr($email, $at);
     }
 
-    protected function parseState(?string $raw): array
-    {
-        if (! $raw) {
-            return [];
-        }
-        try {
-            return (array) json_decode(base64_decode($raw), true, 512, JSON_THROW_ON_ERROR);
-        } catch (Throwable) {
-            return [];
-        }
-    }
-
     protected function finishWithSuccess(string $spaRedirect, string $token): RedirectResponse
     {
         // Redirect kiểu nhanh: token qua query. (Bạn có thể đổi sang postMessage/cookie nếu muốn ẩn URL)
@@ -613,9 +593,10 @@ class SocialAuthController extends Controller
         return redirect()->to($url);
     }
 
-    protected function finishWithError(string $spaRedirect, string $message): RedirectResponse
+    /** `$code` (pending|locked|email_mismatch|staff|failed) is what the user app shows; it never renders `error` from the URL. */
+    protected function finishWithError(string $spaRedirect, string $code, string $message): RedirectResponse
     {
-        $url = rtrim($spaRedirect, '/').'/api/common/social/callback?error='.urlencode($message);
+        $url = rtrim($spaRedirect, '/').'/api/common/social/callback?error='.urlencode($message).'&code='.$code;
 
         return redirect()->to($url);
     }
