@@ -123,6 +123,8 @@ class ComposeOrderImagesJob implements ShouldQueue
                     'client_folder' => $clientFolder,
                     'product_name' => $item->product?->name ?: $item->product_name,
                     'album_lining' => (bool) $item->album_lining,
+                    'category_code' => $item->product?->category?->code,
+                    'category_name' => $item->product?->category?->name,
                 ];
 
                 if ($matchedPhoto) {

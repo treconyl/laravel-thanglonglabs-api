@@ -92,6 +92,9 @@ class ImageComposerService
                     'client_folder' => $img['client_folder'] ?? null,
                     'product_name' => $img['product_name'] ?? null,
                     'album_lining' => isset($img['album_lining']) ? (bool) $img['album_lining'] : null,
+                    // Danh mục sản phẩm — xưởng dùng để chọn danh mục nào được AI upscale.
+                    'category_code' => $img['category_code'] ?? null,
+                    'category_name' => $img['category_name'] ?? null,
                 ], $images),
             ];
 

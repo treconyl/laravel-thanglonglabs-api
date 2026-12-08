@@ -286,3 +286,49 @@ it('forwards the rush flag and omits sheet/dpi params from the compose payload',
             && ! array_key_exists('dpi', $body);
     });
 });
+
+// Xưởng upscale cần biết danh mục từng ảnh để vận hành chọn danh mục nào được AI upscale.
+// Soi body HTTP thật (không phải composer giả) vì ImageComposerService ánh xạ lại từng ảnh.
+it('sends category_code and category_name per image in the real /compose HTTP body', function () {
+    Storage::fake('public');
+    Http::fake([
+        '*/compose' => Http::response(['success' => true, 'order_code' => 'ODTEST'], 202),
+    ]);
+
+    $dir = 'February2026/06/test-user/ODTEST/35x50_khung_go';
+    $previewWithCategory = $dir.'/35x50_khung_go_001_preview.webp';
+    $previewNoCategory = $dir.'/35x50_khung_go_002_preview.webp';
+    Storage::disk('public')->put($previewWithCategory, 'preview bytes');
+    Storage::disk('public')->put($previewNoCategory, 'preview bytes');
+
+    // Item 1: có sản phẩm + danh mục (code GOA4).
+    $order = composeJobTestOrder(['/storage/'.$previewWithCategory], 'Anh A4 khung go');
+
+    // Item 2: dòng đơn không gắn sản phẩm ⇒ không có danh mục.
+    OrderItem::query()->create([
+        'order_id' => $order->id,
+        'product_id' => null,
+        'product_code' => 'CUSTOM',
+        'product_name' => 'Dong tu do',
+        'line_total' => 1000,
+        'quantity' => 1,
+        'width_cm' => 10,
+        'height_cm' => 15,
+        'images' => ['/storage/'.$previewNoCategory],
+    ]);
+
+    (new ComposeOrderImagesJob($order->fresh()))->handle(app(ImageComposerService::class));
+
+    Http::assertSent(function ($request) {
+        $images = $request->data()['images'] ?? [];
+
+        return str_ends_with($request->url(), '/compose')
+            && count($images) === 2
+            && ($images[0]['category_code'] ?? 'missing') === 'GOA4'
+            && ($images[0]['category_name'] ?? 'missing') === 'Anh A4 khung go'
+            && array_key_exists('category_code', $images[1])
+            && $images[1]['category_code'] === null
+            && array_key_exists('category_name', $images[1])
+            && $images[1]['category_name'] === null;
+    });
+});
