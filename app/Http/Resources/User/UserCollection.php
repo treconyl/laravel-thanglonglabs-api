@@ -44,7 +44,7 @@ class UserCollection extends JsonResource
             'wallet_balance' => (float) data_get($this->whenLoaded('wallet'), 'balance', 0),
             'allow_debt' => (bool) $this->allow_debt,
             'debt_limit' => (float) $this->debt_limit,
-            'outstanding_debt' => $this->resolveOutstandingDebt(),
+            'outstanding_debt' => self::outstandingDebtOf($this->resource),
             'payout_method' => $this->payout_method,
             'payout_configured_at' => $this->payout_configured_at ? Carbon::parse($this->payout_configured_at)->format('d-m-Y H:i:s') : null,
 
@@ -79,13 +79,13 @@ class UserCollection extends JsonResource
      * `null` cũng là giá trị khi query không kèm subquery `outstanding_debt`
      * (các endpoint khác dùng chung resource này) — FE hiểu là "không có số liệu".
      */
-    private function resolveOutstandingDebt(): ?int
+    public static function outstandingDebtOf(User $customer): ?int
     {
-        if ($this->parent_user_id !== null) {
+        if ($customer->parent_user_id !== null) {
             return null;
         }
 
-        $debt = $this->resource->getAttribute('outstanding_debt');
+        $debt = $customer->getAttribute('outstanding_debt');
 
         return $debt === null ? null : (int) $debt;
     }

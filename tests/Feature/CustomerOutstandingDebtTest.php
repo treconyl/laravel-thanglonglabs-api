@@ -5,6 +5,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
@@ -130,4 +131,42 @@ it('hides the debt column from staff without an admin role', function () {
     createDebtOrder($owner, 100000);
 
     expect(fetchCustomerRow($owner->id)['outstanding_debt'])->toBeNull();
+});
+
+/** The edit page reads the same figure from the detail endpoint. */
+function fetchCustomerDetail(int $userId): array
+{
+    return test()->getJson("/api/v1/admin/customer/{$userId}")->assertOk()->assertJsonPath('status', true)->json('result');
+}
+
+it('returns the rolled-up debt on the customer detail, and null for a staff account', function () {
+    actAsDebtAdmin();
+
+    $owner = createDebtCustomer('8');
+    $staff = createDebtCustomer('9', $owner->id);
+    createDebtOrder($owner, 300000);
+    createDebtOrder($staff, 200000);
+
+    expect(fetchCustomerDetail($owner->id)['outstanding_debt'])->toBe(500000);
+    expect(fetchCustomerDetail($staff->id))->toHaveKey('outstanding_debt', null);
+});
+
+it('takes the detail figure from the accountant book when it answers', function () {
+    actAsDebtAdmin();
+    $owner = createDebtCustomer('10');
+    createDebtOrder($owner, 300000);
+
+    config(['services.accountant_sync.token' => 'secret', 'brand.accountant_url' => 'https://ketoan.test']);
+    Http::fake(['ketoan.test/*' => Http::response(['result' => ['balances' => [$owner->customer_code => 123000]]])]);
+
+    expect(fetchCustomerDetail($owner->id)['outstanding_debt'])->toBe(123000);
+});
+
+it('hides the detail debt from staff without an admin role', function () {
+    actAsDebtAdmin(withAdminRole: false);
+
+    $owner = createDebtCustomer('11');
+    createDebtOrder($owner, 100000);
+
+    expect(fetchCustomerDetail($owner->id))->toHaveKey('outstanding_debt', null);
 });

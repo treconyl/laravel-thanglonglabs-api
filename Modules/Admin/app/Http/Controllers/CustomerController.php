@@ -520,14 +520,24 @@ class CustomerController extends Controller
     /**
      * Show the specified resource.
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         try {
+            $canViewDebt = $this->canViewCustomerDebt($request);
             $data = User::with('wallet', 'roles', 'addresses', 'parentAccount')
                 ->where('is_staff', User::IS_USER)
+                ->when($canViewDebt, fn ($q) => $q->addSelect(['outstanding_debt' => $this->outstandingDebtSubQuery()]))
                 ->findOrFail($id);
 
-            return $this->apiResponse(true, 'Lấy thông tin quản trị viên thành công', new UserResource($data));
+            // Same figure and same `null` cases as the list (sub-account, viewer without finance access).
+            if ($canViewDebt && $data->parent_user_id === null) {
+                $this->applyAccountantOutstandingDebt([$data], $this->fetchAccountantBalancesMap());
+            }
+
+            return $this->apiResponse(true, 'Lấy thông tin quản trị viên thành công', [
+                ...(new UserResource($data))->resolve($request),
+                'outstanding_debt' => UserCollection::outstandingDebtOf($data),
+            ]);
         } catch (ModelNotFoundException $exception) {
             return $this->apiResponse(false, 'Không tìm thấy quản trị viên');
         } catch (Throwable $exception) {
