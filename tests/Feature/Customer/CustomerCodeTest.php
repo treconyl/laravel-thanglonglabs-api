@@ -20,7 +20,7 @@ uses(RefreshDatabase::class);
  *
  * Hai luật chốt 2026-08-17:
  *  - Điền mã ⇒ chứng từ bám đúng partner sẵn có.
- *  - Bỏ trống ⇒ giữ nguyên hành vi cũ (`KH-{id}`), nên không phải backfill 178 khách.
+ *  - Bỏ trống ⇒ tài khoản chủ được tự gán `KH-{id}` (xem `User::booted()`).
  */
 function customerCodeStaff(): User
 {
@@ -92,7 +92,7 @@ it('chặn hai khách dùng chung một mã', function () {
         'customer_code' => '24042',
     ]))->assertStatus(422)->assertJsonValidationErrors('customer_code');
 
-    expect($other->fresh()->customer_code)->toBeNull();
+    expect($other->fresh()->customer_code)->toBe('KH-'.$other->id);
 });
 
 it('cho phép lưu lại chính mã của mình', function () {
@@ -119,7 +119,7 @@ it('từ chối mã có khoảng trắng', function () {
         'customer_code' => '24 042',
     ]))->assertStatus(422)->assertJsonValidationErrors('customer_code');
 
-    expect($customer->fresh()->customer_code)->toBeNull();
+    expect($customer->fresh()->customer_code)->toBe('KH-'.$customer->id);
 });
 
 it('KHÔNG xoá mã khách hàng khi request không gửi khoá đó', function () {
@@ -133,23 +133,32 @@ it('KHÔNG xoá mã khách hàng khi request không gửi khoá đó', function 
     expect($customer->fresh()->customer_code)->toBe('228017');
 });
 
-it('lưu ô để trống thành null chứ không phải chuỗi rỗng', function () {
-    // Cột đang UNIQUE: lưu `''` thì khách thứ hai để trống ô này sẽ ăn lỗi trùng mã.
-    $first = customerCodeShop('rong-1', ['customer_code' => '24042']);
-    $second = customerCodeShop('rong-2');
+it('ô để trống trên tài khoản chủ thì GIỮ mã đang có', function () {
+    $customer = customerCodeShop('rong-1', ['customer_code' => '24042']);
 
     Sanctum::actingAs(customerCodeStaff());
 
-    $this->putJson("/api/v1/admin/customer/{$first->id}", customerCodePayload('rong-1', [
+    $this->putJson("/api/v1/admin/customer/{$customer->id}", customerCodePayload('rong-1', [
         'customer_code' => '',
     ]))->assertOk();
 
-    $this->putJson("/api/v1/admin/customer/{$second->id}", customerCodePayload('rong-2', [
-        'customer_code' => '',
-    ]))->assertOk();
+    expect($customer->fresh()->customer_code)->toBe('24042');
+});
 
-    expect($first->fresh()->customer_code)->toBeNull()
-        ->and($second->fresh()->customer_code)->toBeNull();
+it('ô để trống trên tài khoản con lưu thành null chứ không phải chuỗi rỗng', function () {
+    // Cột đang UNIQUE: lưu `''` thì tài khoản thứ hai để trống ô này sẽ ăn lỗi trùng mã.
+    $owner = customerCodeShop('chu');
+    $first = customerCodeShop('rong-2', ['parent_user_id' => $owner->id]);
+    $second = customerCodeShop('rong-3', ['parent_user_id' => $owner->id]);
+
+    Sanctum::actingAs(customerCodeStaff());
+
+    foreach ([[$first, 'rong-2'], [$second, 'rong-3']] as [$member, $suffix]) {
+        $this->putJson("/api/v1/admin/customer/{$member->id}", customerCodePayload($suffix, ['customer_code' => '']))
+            ->assertOk();
+
+        expect($member->fresh()->customer_code)->toBeNull();
+    }
 });
 
 it('tìm được khách hàng theo mã ở danh sách', function () {
@@ -212,7 +221,7 @@ it('gửi mã khách hàng của CHỦ SHOP sang kế toán', function () {
     });
 });
 
-it('gửi mã rỗng khi khách chưa được gán, để kế toán giữ hành vi cũ', function () {
+it('khách không được gán tay thì đơn mang mã tự gán KH-{id}', function () {
     Config::set('services.accountant_sync.enabled', true);
     Config::set('services.accountant_sync.endpoint', 'http://accountant.example.test/api/order-sync');
     Config::set('services.accountant_sync.token', 'test-token');
@@ -244,13 +253,12 @@ it('gửi mã rỗng khi khách chưa được gán, để kế toán giữ hàn
 
     (new SyncOrderToAccountantJob($order->id))->handle();
 
-    Http::assertSent(function ($request) {
+    Http::assertSent(function ($request) use ($owner) {
         if (! str_ends_with($request->url(), '/order-sync')) {
             return false;
         }
 
-        expect($request->data()['customer'])->toHaveKey('code')
-            ->and($request->data()['customer']['code'])->toBeNull();
+        expect($request->data()['customer']['code'])->toBe('KH-'.$owner->id);
 
         return true;
     });

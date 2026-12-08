@@ -114,9 +114,10 @@ class CustomerPushService
      * @param  Enumerable<int, User>  $users
      * @param  bool  $overwrite  Cho phép kế toán THAY giá trị đang có của 4 ô nguồn-chuẩn.
      * @param  bool  $dryRun  Chỉ hỏi "chạy thật thì đè lên cái gì" — kế toán KHÔNG ghi gì.
+     * @param  ?string  $previousCode  Single-customer code change: the accountant renames that partner.
      * @return array{status: bool, message: string, data: array<string, mixed>}
      */
-    public function pushMany(Enumerable $users, bool $overwrite = false, bool $dryRun = false): array
+    public function pushMany(Enumerable $users, bool $overwrite = false, bool $dryRun = false, ?string $previousCode = null): array
     {
         $endpoint = $this->resolveEndpoint();
         $token = trim((string) config('services.accountant_sync.token'));
@@ -145,7 +146,7 @@ class CustomerPushService
                 'address' => $this->resolveAddress($user),
                 'tax_code' => $user->tax_code,
                 'email' => $this->resolveEmail($user),
-            ])
+            ] + ($previousCode === null ? [] : ['previous_code' => $previousCode]))
             ->values()
             ->all();
 
@@ -192,6 +193,40 @@ class CustomerPushService
     }
 
     /**
+     * An owner's code changed: move the SAME accountant partner (documents and debt) to the new code.
+     * Call it inside the transaction that saves the new code and roll back on a non-null result.
+     * A lost answer may hide a rename already done, so the same request is sent once more: the accountant
+     * then finds no old partner and links the new code.
+     *
+     * @return ?string Vietnamese reason, or null when both sides agree.
+     */
+    public function renameCode(User $user, string $previousCode): ?string
+    {
+        // A legacy blank customer's implicit `KH-{id}` may be another account's real code: never rename that one.
+        $ownedElsewhere = User::whereKeyNot($user->id)->where('customer_code', $previousCode)->exists();
+
+        $send = fn (): array => $this->pushMany(collect([$user]), previousCode: $ownedElsewhere ? null : $previousCode);
+        $result = $send();
+
+        if (! $result['status'] && ! ($result = $send())['status']) {
+            return $result['message'].' Kế toán có thể ĐÃ đổi mã: hãy lưu lại đúng mã '.$this->resolveCode($user).', đừng đổi sang mã khác.';
+        }
+
+        $errors = $this->detailRowsFrom($result['data'], 'errors');
+
+        if ($errors !== []) {
+            return (string) ($errors[0]['message'] ?? $result['message']);
+        }
+
+        // An accountant without rename support drops `previous_code` and opens a second partner, yet answers OK.
+        if (! is_array($result['data']['code_renames'] ?? null)) {
+            return 'Bản kế toán đang chạy chưa hỗ trợ đổi mã đối tượng (kiểm tra bên kế toán xem có đối tượng mới bị tạo thừa).';
+        }
+
+        return null;
+    }
+
+    /**
      * Nhân viên (sub-account) dùng chung pháp nhân với chủ shop — đồng bộ đơn luôn resolve
      * về chủ, nên đẩy nhân viên sang là đẻ đối tượng thừa trong danh mục kế toán.
      */
@@ -208,9 +243,9 @@ class CustomerPushService
      * Chép câu query ra hai nơi là sớm muộn nút bấm đẩy một tập, còn cron đẩy tập khác,
      * và không ai đối chiếu được vì sao số liệu hai lần chạy lệch nhau.
      *
-     * Khách CHƯA có `customer_code` mặc định BỊ LOẠI, và đó là chủ ý: `resolveCode()` thừa
-     * sức gửi họ bằng mã tự sinh `KH-{id}`, nhưng hồ sơ chưa gán mã dễ TRÙNG NGƯỜI với hồ sơ
-     * đã có mã. Đổ vào sổ kế toán là đẻ đối tượng rác mà kế toán không có cách nào biết để dọn.
+     * Every owner gets a code when saved (`User::booted()`), the auto `KH-{id}` included, so
+     * this is every owner customer. Blank codes are only rows not yet backfilled
+     * (`customer:backfill-codes`) and stay out unless `$includeUnassigned`.
      */
     public function pushableQuery(bool $includeUnassigned = false): Builder
     {
@@ -220,8 +255,7 @@ class CustomerPushService
             ->whereNull('parent_user_id')
             ->unless($includeUnassigned, fn (Builder $q) => $q
                 ->whereNotNull('customer_code')
-                // Chuỗi rỗng KHÁC NULL: `whereNotNull` một mình vẫn cho lọt, rồi
-                // `resolveCode()` lặng lẽ rơi về `KH-{id}` — đúng thứ vừa loại ở trên.
+                // `''` is blank too, and `whereNotNull` alone lets it through.
                 ->where('customer_code', '!=', '')
             )
             ->orderBy('id');
@@ -461,7 +495,7 @@ class CustomerPushService
     }
 
     /**
-     * Mã đối tượng: ưu tiên mã thật admin đã gán, không có thì mã tự sinh `KH-{id}`.
+     * Mã đối tượng: `customer_code`; dòng cũ chưa backfill thì ngã về `KH-{id}`.
      *
      * ĐÚNG quy tắc `OrderSyncService::resolveOrCreatePartner()` bên kế toán, nên đẩy sớm ở
      * đây chỉ là làm trước cái mà đơn hàng đầu tiên sẽ làm — không đẻ ra loại mã thứ ba.
@@ -473,7 +507,7 @@ class CustomerPushService
     {
         $code = trim((string) $user->customer_code);
 
-        return $code !== '' ? $code : 'KH-'.$user->id;
+        return $code !== '' ? $code : $user->defaultCustomerCode();
     }
 
     /**

@@ -99,8 +99,14 @@ class AccountantPartnerService
         // Khách đã có tài khoản nhưng chưa gắn mã: khớp theo SĐT rồi GẮN MÃ, đừng đẻ
         // tài khoản thứ hai. `users.phone` đang UNIQUE nên khớp được là chắc chắn một người.
         if ($phone !== null && ($byPhone = User::where('phone', $phone)->first())) {
+            // A sub-account trades under its owner's code and never carries one.
+            if ($byPhone->parent_user_id !== null) {
+                return 'skipped';
+            }
+
             if ($byPhone->is_staff === User::IS_USER) {
-                if (blank($byPhone->customer_code)) {
+                // The auto `KH-{id}` was chosen by nobody, so the accountant's code still replaces it.
+                if (blank($byPhone->customer_code) || $byPhone->customer_code === $byPhone->defaultCustomerCode()) {
                     $byPhone->update(['customer_code' => $code]);
                     $this->fillBlanks($byPhone, $phone, $taxCode);
 

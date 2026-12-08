@@ -3,8 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Services\Accountant\CustomerPushService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
  * Nạp `users.customer_code` từ file CSV do kế toán chốt.
@@ -81,15 +83,38 @@ class ImportCustomerCodes extends Command
             return self::SUCCESS;
         }
 
-        DB::transaction(function () use ($ok) {
-            foreach ($ok as $row) {
-                User::whereKey($row['id'])->update(['customer_code' => $row['moi']]);
+        $accountant = app(CustomerPushService::class);
+        $syncing = (bool) config('services.accountant_sync.enabled');
+        $failed = [];
+
+        // One transaction per row: the accountant renames row by row, so the file cannot be all-or-nothing.
+        foreach ($ok as $row) {
+            try {
+                DB::transaction(function () use ($row, $accountant, $syncing) {
+                    $user = User::findOrFail($row['id']);
+                    $previousCode = $accountant->resolveCode($user);
+                    $user->update(['customer_code' => $row['moi']]);
+
+                    if ($syncing && ($error = $accountant->renameCode($user, $previousCode)) !== null) {
+                        throw new RuntimeException($error);
+                    }
+                });
+            } catch (RuntimeException $exception) {
+                $failed[] = "#{$row['id']} → {$row['moi']}: {$exception->getMessage()}";
             }
-        });
+        }
 
-        $this->info('Đã ghi '.count($ok).' mã khách hàng.');
+        $this->info('Đã ghi '.(count($ok) - count($failed)).' mã khách hàng.');
 
-        return self::SUCCESS;
+        if (! $syncing) {
+            $this->warn('Đồng bộ kế toán đang tắt: mã bên kế toán CHƯA đổi.');
+        }
+
+        foreach ($failed as $line) {
+            $this->error('KHÔNG ghi '.$line);
+        }
+
+        return $failed === [] ? self::SUCCESS : self::FAILURE;
     }
 
     /**
@@ -207,7 +232,7 @@ class ImportCustomerCodes extends Command
                 continue;
             }
 
-            if ($user->customer_code !== null && ! $this->option('force')) {
+            if ($user->customer_code !== null && $user->customer_code !== $user->defaultCustomerCode() && ! $this->option('force')) {
                 $errors[] = "{$at}: {$user->name} đã có mã \"{$user->customer_code}\", muốn đè phải thêm --force.";
 
                 continue;

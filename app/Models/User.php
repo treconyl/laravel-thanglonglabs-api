@@ -235,6 +235,43 @@ class User extends Authenticatable
                 $user->password_set_at = now();
             }
         });
+
+        // Every owner customer has a code (`partners.code` in the accountant), whichever path saved it.
+        static::saved(function (User $user) {
+            if (blank($user->customer_code) && $user->is_staff !== self::IS_STAFF && $user->parent_user_id === null) {
+                $user->assignCustomerCode();
+            }
+        });
+    }
+
+    /** Same rule as the accountant's `OrderSyncService` fallback. */
+    public function defaultCustomerCode(): string
+    {
+        return 'KH-'.$this->getKey();
+    }
+
+    /** Sub-accounts are left alone: they resolve to their owner. */
+    public function scopeOwnerWithoutCustomerCode(Builder $query): void
+    {
+        $query->where('is_staff', self::IS_USER)
+            ->whereNull('parent_user_id')
+            ->where(fn (Builder $q) => $q->whereNull('customer_code')->orWhere('customer_code', ''));
+    }
+
+    public function assignCustomerCode(): void
+    {
+        $code = $base = $this->defaultCustomerCode();
+
+        // Another account may already hold it (typed by hand, pushed by the accountant): sharing would merge two ledgers.
+        for ($n = 2; static::where('customer_code', $code)->whereKeyNot($this->getKey())->exists(); $n++) {
+            $code = $base.'-'.$n;
+        }
+
+        // Conditional on the row, not the model: a partially selected model must not overwrite a real code.
+        if (static::query()->whereKey($this->getKey())->ownerWithoutCustomerCode()->update(['customer_code' => $code])) {
+            $this->attributes['customer_code'] = $code;
+            $this->syncOriginalAttribute('customer_code');
+        }
     }
 
     public function socialAccounts(): HasMany

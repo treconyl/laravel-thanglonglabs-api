@@ -140,3 +140,22 @@ it('bỏ qua mã số thuế sai khuôn thay vì rớt cả đối tượng', fu
     expect($user)->not->toBeNull()
         ->and($user->tax_code)->toBeNull();
 });
+
+it('mã tự gán KH-{id} nhường cho mã kế toán khai, khớp theo SĐT', function () {
+    $existing = inboundCustomer('ma-tu-gan', ['phone' => '0901234567']);
+    expect($existing->customer_code)->toBe('KH-'.$existing->id);
+
+    postPartners(['partners' => [['code' => '24042', 'name' => 'STUDIO', 'phone' => '0901234567']]])->assertOk();
+
+    expect($existing->fresh()->customer_code)->toBe('24042');
+});
+
+it('không gắn mã cho tài khoản phụ khớp theo SĐT', function () {
+    $owner = inboundCustomer('chu-shop', ['phone' => '0901111111']);
+    $staff = inboundCustomer('nhan-vien', ['phone' => '0902222222', 'parent_user_id' => $owner->id]);
+
+    postPartners(['partners' => [['code' => '24043', 'name' => 'STUDIO', 'phone' => '0902222222']]])->assertOk();
+
+    expect($staff->fresh()->customer_code)->toBeNull()
+        ->and(User::where('customer_code', '24043')->exists())->toBeFalse();
+});

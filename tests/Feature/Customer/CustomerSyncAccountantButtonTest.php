@@ -198,7 +198,7 @@ it('kế toán chỉ trả mã trần thì vẫn liệt kê được mã, không
 
 it('đẩy đúng tập khách của lịch cron — bỏ nhân viên và khách chưa gán mã', function () {
     $chu = syncUser('chu-shop', User::IS_USER, ['customer_code' => '24042']);
-    syncUser('chua-co-ma');
+    withoutCustomerCode(syncUser('chua-co-ma'));
     syncUser('nhan-vien', User::IS_USER, ['customer_code' => '24999', 'parent_user_id' => $chu->id]);
 
     Sanctum::actingAs(syncAdmin());

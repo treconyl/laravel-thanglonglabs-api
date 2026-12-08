@@ -75,3 +75,11 @@ function grantPermissions(User $user, string ...$keys): User
 
     return $user;
 }
+
+/** A customer row saved before codes were auto-assigned. */
+function withoutCustomerCode(User $user): User
+{
+    DB::table('users')->where('id', $user->id)->update(['customer_code' => null]);
+
+    return $user->refresh();
+}

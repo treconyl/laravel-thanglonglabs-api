@@ -29,22 +29,12 @@ class DebtStatementController extends Controller
             return $this->apiResponse(false, 'Chỉ tài khoản chủ cửa hàng mới có quyền xem công nợ.', null, 403);
         }
 
+        /** @var User $owner */
         $owner = $user->parentAccount ?: $user;
         $partnerCode = trim((string) ($owner->customer_code ?? ''));
 
         if ($partnerCode === '') {
-            return $this->apiResponse(true, 'Khách hàng chưa liên kết mã kế toán.', [
-                'has_accountant_link' => false,
-                'customer_code' => null,
-                'customer_name' => $owner->name,
-                'shop_name' => $owner->shop_name,
-                'opening_balance' => 0,
-                'closing_balance' => 0,
-                'total_debit' => 0,
-                'total_credit' => 0,
-                'rows' => [],
-                'recent_payment' => null,
-            ]);
+            return $this->notLinked($owner);
         }
 
         $dateFrom = $request->input('date_from', '2026-01-01');
@@ -99,6 +89,11 @@ class DebtStatementController extends Controller
                 ]);
             }
 
+            // Every owner has a code, but the accountant has no partner until the first push or order.
+            if ($response->status() === 404) {
+                return $this->notLinked($owner);
+            }
+
             Log::warning('[DebtStatement] Không lấy được bảng kê từ accountant: HTTP '.$response->status(), [
                 'body' => $response->body(),
                 'partner_code' => $partnerCode,
@@ -110,5 +105,21 @@ class DebtStatementController extends Controller
 
             return $this->apiResponse(false, 'Không thể kết nối đến hệ thống kế toán: '.$e->getMessage(), null, 500);
         }
+    }
+
+    private function notLinked(User $owner): JsonResponse
+    {
+        return $this->apiResponse(true, 'Khách hàng chưa liên kết mã kế toán.', [
+            'has_accountant_link' => false,
+            'customer_code' => null,
+            'customer_name' => $owner->name,
+            'shop_name' => $owner->shop_name,
+            'opening_balance' => 0,
+            'closing_balance' => 0,
+            'total_debit' => 0,
+            'total_credit' => 0,
+            'rows' => [],
+            'recent_payment' => null,
+        ]);
     }
 }

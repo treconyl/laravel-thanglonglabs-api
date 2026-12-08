@@ -17,7 +17,7 @@ uses(RefreshDatabase::class);
  * Hai thứ phải giữ:
  * - mã đẩy sang đúng quy tắc `OrderSyncService`: `customer_code` nếu có, không thì `KH-{id}`,
  *   để không đẻ ra loại mã thứ ba;
- * - kế toán sập KHÔNG được chặn admin lưu khách.
+ * - kế toán sập KHÔNG được chặn admin lưu khách (trừ khi ĐỔI MÃ, xem `CustomerCodeRenameTest`).
  */
 function pushOnSaveStaff(): User
 {
@@ -95,7 +95,7 @@ it('sửa khách cũng gieo lại — gán mã thật xong là kế toán biết
         'phone' => '0901000111',
     ]);
 
-    Http::fake(['ketoan.test/*' => Http::response(['status' => true, 'message' => 'ok', 'result' => []])]);
+    Http::fake(['ketoan.test/*' => Http::response(['status' => true, 'message' => 'ok', 'result' => ['code_renames' => []]])]);
 
     $this->putJson("/api/v1/admin/customer/{$customer->id}", [
         'name' => 'Studio cũ',

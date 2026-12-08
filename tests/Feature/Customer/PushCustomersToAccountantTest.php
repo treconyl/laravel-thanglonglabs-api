@@ -156,7 +156,7 @@ it('suy ra endpoint partner-sync từ endpoint order-sync', function () {
 
 it('chỉ đẩy khách ĐÃ có mã, và bỏ tài khoản nhân viên', function () {
     $chu = pushShop('chu', ['customer_code' => '24042']);
-    pushShop('chua-co-ma');
+    withoutCustomerCode(pushShop('chua-co-ma'));
     // Nhân viên dùng chung pháp nhân với chủ — đẩy sang là đẻ đối tượng thừa.
     pushShop('nhan-vien', ['customer_code' => '24999', 'parent_user_id' => $chu->id]);
 
@@ -212,7 +212,7 @@ it('dừng khi chưa cấu hình token', function () {
 });
 
 it('báo không có gì để đẩy khi chưa khách nào có mã', function () {
-    pushShop('chua-ai-co-ma');
+    withoutCustomerCode(pushShop('chua-ai-co-ma'));
 
     $this->artisan('customer:push-accountant', ['--apply' => true])->assertSuccessful();
 
@@ -260,8 +260,8 @@ it('KHÔNG đẩy email TỰ SINH sang danh mục kế toán', function (string 
 ]);
 
 it('phải có cờ --include-unassigned mới đẩy khách chưa gán mã', function () {
-    // Mặc định loại nhóm này: hồ sơ chưa gán mã dễ trùng người với hồ sơ đã có mã.
-    $chuaCoMa = pushShop('chua-gan-ma');
+    // Chỉ còn là dòng cũ chưa chạy `customer:backfill-codes`.
+    $chuaCoMa = withoutCustomerCode(pushShop('chua-gan-ma'));
 
     $this->artisan('customer:push-accountant', ['--apply' => true, '--include-unassigned' => true])
         ->assertSuccessful();
@@ -274,7 +274,7 @@ it('phải có cờ --include-unassigned mới đẩy khách chưa gán mã', fu
 });
 
 it('chạy thử với --include-unassigned thì hỏi luôn về khách chưa gán mã', function () {
-    $chuaCoMa = pushShop('thu-khong-ma');
+    $chuaCoMa = withoutCustomerCode(pushShop('thu-khong-ma'));
 
     $this->artisan('customer:push-accountant', ['--include-unassigned' => true])->assertSuccessful();
 

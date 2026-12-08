@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -49,7 +50,7 @@ it('chạy thử thì KHÔNG ghi gì', function () {
     $this->artisan('customer:import-codes', ['file' => importCodeCsv([[$shop->id, '24042']])])
         ->assertSuccessful();
 
-    expect($shop->fresh()->customer_code)->toBeNull();
+    expect($shop->fresh()->customer_code)->toBe('KH-'.$shop->id);
 });
 
 it('ghi khi có --apply', function () {
@@ -87,7 +88,7 @@ it('bỏ qua dòng để trống mã, không xoá mã cũ', function () {
     ])->assertSuccessful();
 
     expect($giu->fresh()->customer_code)->toBe('24042')
-        ->and($trong->fresh()->customer_code)->toBeNull();
+        ->and($trong->fresh()->customer_code)->toBe('KH-'.$trong->id);
 });
 
 it('một dòng lỗi thì chặn ghi CẢ FILE', function () {
@@ -98,7 +99,7 @@ it('một dòng lỗi thì chặn ghi CẢ FILE', function () {
     $this->artisan('customer:import-codes', ['file' => $file, '--apply' => true])
         ->assertFailed();
 
-    expect($tot->fresh()->customer_code)->toBeNull();
+    expect($tot->fresh()->customer_code)->toBe('KH-'.$tot->id);
 });
 
 it('chặn hai dòng trong cùng file dùng chung một mã', function () {
@@ -110,8 +111,8 @@ it('chặn hai dòng trong cùng file dùng chung một mã', function () {
         '--apply' => true,
     ])->assertFailed();
 
-    expect($a->fresh()->customer_code)->toBeNull()
-        ->and($b->fresh()->customer_code)->toBeNull();
+    expect($a->fresh()->customer_code)->toBe('KH-'.$a->id)
+        ->and($b->fresh()->customer_code)->toBe('KH-'.$b->id);
 });
 
 it('chặn mã đang thuộc về khách khác', function () {
@@ -123,7 +124,7 @@ it('chặn mã đang thuộc về khách khác', function () {
         '--apply' => true,
     ])->assertFailed();
 
-    expect($moi->fresh()->customer_code)->toBeNull();
+    expect($moi->fresh()->customer_code)->toBe('KH-'.$moi->id);
 });
 
 it('không đè mã cũ nếu thiếu --force', function () {
@@ -163,7 +164,7 @@ it('từ chối mã sai định dạng', function () {
         '--apply' => true,
     ])->assertFailed();
 
-    expect($shop->fresh()->customer_code)->toBeNull();
+    expect($shop->fresh()->customer_code)->toBe('KH-'.$shop->id);
 });
 
 it('báo lỗi khi file thiếu cột MÃ CHỐT', function () {
@@ -171,4 +172,27 @@ it('báo lỗi khi file thiếu cột MÃ CHỐT', function () {
     file_put_contents($path, "ID,Ten\n1,abc\n");
 
     $this->artisan('customer:import-codes', ['file' => $path])->assertFailed();
+});
+
+it('đổi mã thì bảo kế toán đổi tên đối tượng, và không ghi dòng bị từ chối', function () {
+    config([
+        'services.accountant_sync.enabled' => true,
+        'services.accountant_sync.endpoint' => 'https://ketoan.test/api/order-sync',
+        'services.accountant_sync.token' => 'secret',
+    ]);
+    $ok = importCodeShop('duoc');
+    $refused = importCodeShop('bi-tu-choi');
+
+    Http::fake(['ketoan.test/*' => fn ($request) => Http::response(['status' => true, 'result' => [
+        'code_renames' => [],
+        'errors' => $request['customers'][0]['code'] === '24043' ? [['code' => '24043', 'message' => 'Đã thuộc đối tượng khác.']] : [],
+    ]])]);
+
+    $this->artisan('customer:import-codes', ['file' => importCodeCsv([[$ok->id, '24042'], [$refused->id, '24043']]), '--apply' => true])
+        ->expectsOutputToContain('Đã thuộc đối tượng khác.')
+        ->assertFailed();
+
+    expect($ok->fresh()->customer_code)->toBe('24042')
+        ->and($refused->fresh()->customer_code)->toBe('KH-'.$refused->id);
+    Http::assertSent(fn ($request) => $request['customers'][0]['previous_code'] === 'KH-'.$ok->id);
 });

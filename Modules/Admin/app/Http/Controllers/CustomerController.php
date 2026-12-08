@@ -548,6 +548,8 @@ class CustomerController extends Controller
 
         try {
             $user = User::where('is_staff', User::IS_USER)->findOrFail($id);
+            $accountant = app(CustomerPushService::class)->withTimeout(self::SYNC_TIMEOUT_SECONDS);
+            $previousCode = $accountant->resolveCode($user);
 
             $data = [
                 'name' => $request->input('name'),
@@ -563,11 +565,14 @@ class CustomerController extends Controller
                 $data['tax_code'] = $request->input('tax_code');
             }
 
-            // Cùng lý do với `tax_code`: chỉ ghi khi client thực sự gửi khoá. Xoá trắng
-            // mã này là chứng từ kế toán lần sau nhảy sang partner tự sinh `KH-{id}`,
-            // tách đôi sổ công nợ của khách mà không ai nhận ra ngay.
+            // Cùng lý do với `tax_code`: chỉ ghi khi client thực sự gửi khoá. Ô để trống trên
+            // tài khoản chủ nghĩa là GIỮ mã cũ: chủ nào cũng có mã, xoá là bỏ rơi đối tượng bên kế toán.
             if ($request->has('customer_code')) {
-                $data['customer_code'] = $this->normalizeCustomerCode($request->input('customer_code'));
+                $code = $this->normalizeCustomerCode($request->input('customer_code'));
+
+                if ($code !== null || $user->parent_user_id !== null) {
+                    $data['customer_code'] = $code;
+                }
             }
 
             if ($request->has('allow_debt')) {
@@ -609,11 +614,27 @@ class CustomerController extends Controller
                 $address->update(['user_id' => $user->id]);
             }
 
+            // A code change must reach the accountant BEFORE the commit: refused or unreachable = nothing saved,
+            // otherwise the next order opens a second partner and splits the debt.
+            $newCode = $accountant->resolveCode($user);
+            $renamed = $user->parent_user_id === null && $newCode !== $previousCode;
+            $syncing = (bool) config('services.accountant_sync.enabled');
+
+            if ($renamed && $syncing && ($error = $accountant->renameCode($user, $previousCode)) !== null) {
+                DB::rollBack();
+
+                return $this->apiResponse(false, "Chưa lưu: kế toán không đổi được mã khách hàng {$previousCode} → {$newCode}. {$error}");
+            }
+
             DB::commit();
 
-            $this->pushToAccountant($user);
+            if (! $renamed) {
+                $this->pushToAccountant($user);
+            }
 
-            return $this->apiResponse(true, 'Cập nhật khách hàng thành công.', $user);
+            $note = $renamed && ! $syncing ? ' Lưu ý: đồng bộ kế toán đang tắt, mã bên kế toán CHƯA đổi.' : '';
+
+            return $this->apiResponse(true, 'Cập nhật khách hàng thành công.'.$note, $user);
         } catch (Throwable $exception) {
             DB::rollBack();
 
@@ -860,8 +881,7 @@ class CustomerController extends Controller
      * Mã khách hàng dùng chung với kế toán — chuẩn hoá trước khi lưu.
      *
      * Chuỗi rỗng PHẢI về `null`, không được lưu `''`: cột đang UNIQUE nên khách thứ hai
-     * để trống ô này sẽ ăn lỗi trùng mã, và `OrderSyncService` chỉ rơi về mã tự sinh
-     * `KH-{id}` khi nhận `null`.
+     * để trống ô này sẽ ăn lỗi trùng mã. Tài khoản chủ để `null` thì model tự gán `KH-{id}`.
      */
     private function normalizeCustomerCode(mixed $value): ?string
     {
