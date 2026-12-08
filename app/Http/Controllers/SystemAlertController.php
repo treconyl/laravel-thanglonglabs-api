@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
-use App\Services\Order\PriorityCustomerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -1102,7 +1101,7 @@ class SystemAlertController extends Controller
 
     /**
      * Tự động kiểm tra mốc giờ 09:30 và 10:00 sáng (Asia/Ho_Chi_Minh) để phát loa nhắc
-     * các đơn khách tích Gấp, khách ưu tiên, khách Quầy tích gấp tạo từ hôm trước chưa hoàn thành.
+     * các đơn khách tích Gấp, khách Quầy tích gấp tạo từ hôm trước chưa hoàn thành.
      */
     protected function checkAndRunMorningPriorityReminders(): void
     {
@@ -1140,10 +1139,9 @@ class SystemAlertController extends Controller
     }
 
     /**
-     * Quét danh sách đơn hàng tạo từ hôm trước thuộc 3 diện:
+     * Quét danh sách đơn hàng tạo từ hôm trước thuộc 2 diện:
      * 1. Khách tích Gấp (red)
-     * 2. Khách ưu tiên (green)
-     * 3. Khách Quầy tích gấp (yellow)
+     * 2. Khách Quầy tích gấp (yellow)
      * mà chưa hoàn thành sản xuất, để phát loa nhắc lúc 09:30 và nhắc lại lúc 10:00 sáng hôm sau
      * cho đúng tài khoản bộ phận phụ trách (riêng 4K nhỏ & Sần đi kèm khung AL nhắc đồng thời cả Khung T và Sản Xuất)
      * + cảnh báo đồng thời trên tài khoản Super Admin và Quầy.
@@ -1204,10 +1202,9 @@ class SystemAlertController extends Controller
                 continue;
             }
 
-            // Kiểm tra thuộc 1 trong 3 diện: Khách tích Gấp (red), Khách ưu tiên (green), Khách Quầy tích gấp (yellow)
-            $priorityMark = PriorityCustomerService::resolvePriorityMark($order);
-            $isPriorityOrRush = $priorityMark !== null || (bool) $order->rush || (bool) $order->is_staff_rush;
-            if (! $isPriorityOrRush) {
+            // Chỉ nhắc đơn gấp: Khách tích Gấp (red) hoặc Khách Quầy tích gấp (yellow)
+            $priorityMark = $order->priorityMark();
+            if ($priorityMark === null) {
                 continue;
             }
 

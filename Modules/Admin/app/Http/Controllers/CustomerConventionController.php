@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\CustomerConvention;
 use App\Models\Product;
 use App\Models\User;
-use App\Services\Order\PriorityCustomerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -45,7 +44,6 @@ class CustomerConventionController extends Controller
             'auto_crop_lab_nk' => 'nullable|boolean',
             'large_photo_box_4k' => 'nullable|boolean',
             'large_photo_box_4km' => 'nullable|boolean',
-            'is_priority_customer' => 'nullable|boolean',
             'product_aliases' => 'nullable|array',
             'product_aliases.*.alias' => 'required|string|max:191',
             'product_aliases.*.product_id' => 'required|integer|exists:products,id',
@@ -88,15 +86,6 @@ class CustomerConventionController extends Controller
             ['user_id' => $user->id],
             $data
         );
-
-        if ($request->has('is_priority_customer') && $request->user()?->isSuperAdmin()) {
-            $nextPriority = $request->boolean('is_priority_customer');
-            if ((bool) $user->is_priority_customer !== $nextPriority) {
-                $user->forceFill(['is_priority_customer' => $nextPriority])->save();
-                User::where('parent_user_id', $user->id)->update(['is_priority_customer' => $nextPriority]);
-                PriorityCustomerService::clearCacheAndSyncAi();
-            }
-        }
 
         Log::info('[CustomerConvention] Cập nhật quy ước nhận diện khách hàng', [
             'customer_id' => $user->id,
@@ -154,7 +143,6 @@ class CustomerConventionController extends Controller
             'auto_crop_lab_nk' => $printLab && (bool) ($convention?->auto_crop_lab_nk ?? false),
             'large_photo_box_4k' => (bool) ($convention?->large_photo_box_4k ?? false),
             'large_photo_box_4km' => (bool) ($convention?->large_photo_box_4km ?? false),
-            'is_priority_customer' => (bool) $owner->is_priority_customer,
             'product_aliases' => $aliases,
             'suffix_mappings' => $convention?->suffix_mappings ?? [],
             'folder_naming_profile' => $convention?->folder_naming_profile,

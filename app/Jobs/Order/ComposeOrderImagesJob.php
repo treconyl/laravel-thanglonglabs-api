@@ -13,6 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class ComposeOrderImagesJob implements ShouldQueue
@@ -176,11 +177,11 @@ class ComposeOrderImagesJob implements ShouldQueue
                 }
             }
 
-            if ($isLabMachine && !preg_match('/\bLAB\b/i', $customerName)) {
+            if ($isLabMachine && ! preg_match('/\bLAB\b/i', $customerName)) {
                 $customerName = "{$customerName} LAB";
             }
 
-            $priorityMark = \App\Services\Order\PriorityCustomerService::resolvePriorityMark($this->order) ?? 'none';
+            $priorityMark = $this->order->priorityMark() ?? 'none';
             $deliveryNotes = trim((string) ($this->order->delivery_notes ?? ''));
 
             $result = $composer->composeImages(
@@ -291,7 +292,7 @@ class ComposeOrderImagesJob implements ShouldQueue
             return null;
         }
 
-        $clean = \Illuminate\Support\Str::slug($notesCombined, ' ');
+        $clean = Str::slug($notesCombined, ' ');
 
         if (preg_match('/\b(?:8k\s*)?(?:untral|ultral|ultra|sieu\s*phang)?\s*bo\s*trang\b/i', $clean)) {
             return 'bo trang';
@@ -357,7 +358,7 @@ class ComposeOrderImagesJob implements ShouldQueue
         return $baseUrl.'/storage/'.$originalRelative;
     }
 
-        /**
+    /**
      * Tra c?u t?n file g?c do kh?ch g?i (ph?c v? ??i so?t in ?n).
      */
     private function resolveClientFilename(OrderItem $item, int $idx, string $url): string
@@ -379,13 +380,15 @@ class ComposeOrderImagesJob implements ShouldQueue
             }
             $fn = pathinfo($itemNotes, PATHINFO_FILENAME);
             $ext = pathinfo($itemNotes, PATHINFO_EXTENSION);
-            return "{$fn}_" . str_pad((string) ($idx + 1), 3, '0', STR_PAD_LEFT) . ".{$ext}";
+
+            return "{$fn}_".str_pad((string) ($idx + 1), 3, '0', STR_PAD_LEFT).".{$ext}";
         }
 
         // 2. T?n slug t? URL upload tr??c khi b?m hash (lo?i b? _[a-f0-9]{12})
         $clean = preg_replace('/_[a-f0-9]{12}(?:_preview)?(?:\.[^.]+)?$/i', '', $base);
         if ($clean !== '' && $clean !== $base && ! preg_match('/^\d+x\d+/i', $clean) && ! str_starts_with($clean, 'img_')) {
             $ext = pathinfo($base, PATHINFO_EXTENSION) ?: 'jpg';
+
             return "{$clean}.{$ext}";
         }
 

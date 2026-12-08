@@ -21,8 +21,7 @@ class AuthUserResource extends JsonResource
         'gender', 'is_staff', 'is_walk_in', 'wallet_id', 'allow_debt', 'debt_limit', 'rush_limit',
         'payout_method', 'payout_bank_code', 'payout_bank_name', 'payout_account_name', 'payout_account_number',
         'payout_usdt_address', 'payout_usdt_network', 'payout_configured_at', 'heard_from', 'price_adjustment',
-        'payment_before_production', 'is_priority_customer', 'is_priority_after_cutoff',
-        'is_familiar_carrier_customer', 'created_at', 'updated_at',
+        'payment_before_production', 'is_familiar_carrier_customer', 'created_at', 'updated_at',
         // Appended attributes and relations the controllers load.
         'account_type', 'can_view_finance', 'role', 'wallet', 'roles',
     ];

@@ -13,7 +13,6 @@ use App\Models\User;
 use App\Models\Wallet\Transaction;
 use App\Services\Accountant\CustomerPushService;
 use App\Services\Order\FamiliarCarrierService;
-use App\Services\Order\PriorityCustomerService;
 use App\Support\SimpleXlsxWriter;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
@@ -97,7 +96,6 @@ class CustomerController extends Controller
             ->date($request->start_date, $request->end_date)
             // Bộ lọc "Điều chỉnh giá" / "Thanh toán trước" (chính sách khách, 13/09/2026).
             ->customerPolicy($request->input('price_adjustment'), $request->input('payment_before_production'))
-            ->priorityCustomer($request->input('is_priority_customer'))
             ->orderBy('id', 'DESC')
             ->paginate($per_page, ['*'], 'page', $page);
 
@@ -149,8 +147,7 @@ class CustomerController extends Controller
             ->keywords(urldecode((string) $request->keywords))
             ->status($request->status)
             ->date($request->start_date, $request->end_date)
-            ->customerPolicy($request->input('price_adjustment'), $request->input('payment_before_production'))
-            ->priorityCustomer($request->input('is_priority_customer'));
+            ->customerPolicy($request->input('price_adjustment'), $request->input('payment_before_production'));
 
         // "Chi nhung muc dang duoc chon" o modal: FE gui `ids=1,2,3`.
         $ids = array_values(array_filter(
@@ -1191,156 +1188,6 @@ class CustomerController extends Controller
             ->paginate($per_page);
 
         return UserCollection::collection($data);
-    }
-
-    /**
-     * Danh sách toàn bộ khách hàng để Super Admin quản lý gán/bỏ khách hàng ưu tiên (ô màu xanh lá trước 17h & cả sau 17h).
-     */
-    public function priorityList(Request $request): JsonResponse
-    {
-        $actor = $request->user();
-        if (! $actor || ! $actor->isSuperAdmin()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Chỉ Super Admin mới có quyền quản lý danh sách khách hàng ưu tiên.',
-            ], 403);
-        }
-
-        $customers = User::query()
-            ->with('parentAccount:id,name,shop_name,customer_code,is_priority_customer,is_priority_after_cutoff')
-            ->where('is_staff', User::IS_USER)
-            ->orderByDesc('is_priority_after_cutoff')
-            ->orderByDesc('is_priority_customer')
-            ->orderBy('id', 'DESC')
-            ->get([
-                'id',
-                'name',
-                'shop_name',
-                'customer_code',
-                'phone',
-                'email',
-                'parent_user_id',
-                'is_priority_customer',
-                'is_priority_after_cutoff',
-                'status',
-            ]);
-
-        $items = $customers->map(function (User $u) {
-            $owner = ($u->parent_user_id && $u->parentAccount) ? $u->parentAccount : $u;
-
-            return [
-                'id' => $u->id,
-                'name' => $u->name,
-                'shop_name' => $u->shop_name,
-                'customer_code' => $u->customer_code ?: $owner->customer_code,
-                'phone' => $u->phone,
-                'parent_user_id' => $u->parent_user_id,
-                'parent_shop_name' => $u->parent_user_id ? ($owner->shop_name ?: $owner->name) : null,
-                'is_priority_customer' => (bool) $owner->is_priority_customer || (bool) $owner->is_priority_after_cutoff,
-                'is_priority_after_cutoff' => (bool) $owner->is_priority_after_cutoff,
-                'priority_inherited' => $u->parent_user_id !== null,
-                'status' => $u->status,
-            ];
-        })->values()->all();
-
-        return $this->apiResponse(true, 'OK', [
-            'items' => $items,
-            'cutoff_hour' => PriorityCustomerService::CUTOFF_HOUR,
-        ]);
-    }
-
-    /**
-     * Bật/tắt trạng thái khách hàng ưu tiên (gán ô màu xanh lá trên ảnh & số 2 trên phiếu in).
-     * Hỗ trợ cả 2 chế độ:
-     * - Mặc định (`is_priority_customer`): Ưu tiên đơn đặt trước 17h.
-     * - Sau 17h (`is_priority_after_cutoff`): Kể cả khách gửi đơn muộn sau 17h vẫn gán số 2 trên phiếu in sản xuất và màu xanh trên ảnh.
-     * Chỉ dành riêng cho Super Admin.
-     */
-    public function togglePriority(Request $request, User $user): JsonResponse
-    {
-        $actor = $request->user();
-        if (! $actor || ! $actor->isSuperAdmin()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Chỉ Super Admin mới có quyền gán/bỏ khách hàng ưu tiên.',
-            ], 403);
-        }
-
-        if ($user->is_staff !== User::IS_USER) {
-            return $this->apiResponse(false, 'Không tìm thấy khách hàng.');
-        }
-
-        $owner = $user->isSubaccount() ? ($user->parentAccount ?? $user) : $user;
-        $label = $owner->shop_name ?: $owner->name;
-
-        if ($request->has('is_priority_after_cutoff') || $request->input('mode') === 'after_cutoff') {
-            $nextAfterCutoff = $request->has('is_priority_after_cutoff')
-                ? $request->boolean('is_priority_after_cutoff')
-                : ! (bool) $owner->is_priority_after_cutoff;
-
-            $updates = ['is_priority_after_cutoff' => $nextAfterCutoff];
-            if ($nextAfterCutoff) {
-                $updates['is_priority_customer'] = true;
-            }
-
-            $owner->forceFill($updates)->save();
-            User::where('parent_user_id', $owner->id)->update($updates);
-
-            PriorityCustomerService::clearCacheAndSyncAi();
-
-            Log::info('[PriorityCustomer] Super Admin cập nhật khách hàng ưu tiên sau 17h', [
-                'target_user_id' => $user->id,
-                'owner_id' => $owner->id,
-                'shop_name' => $label,
-                'is_priority_after_cutoff' => $nextAfterCutoff,
-                'is_priority_customer' => (bool) $owner->is_priority_customer,
-                'staff_id' => $actor->id,
-            ]);
-
-            $message = $nextAfterCutoff
-                ? "Đã gán khách ưu tiên cả sau 17h (số 2 trên phiếu in & ô màu xanh trên ảnh) cho {$label}."
-                : "Đã gỡ {$label} khỏi danh sách khách ưu tiên sau 17h.";
-
-            return $this->apiResponse(true, $message, [
-                'id' => $user->id,
-                'owner_id' => $owner->id,
-                'is_priority_customer' => (bool) $owner->is_priority_customer,
-                'is_priority_after_cutoff' => (bool) $owner->is_priority_after_cutoff,
-            ]);
-        }
-
-        $next = $request->has('is_priority_customer')
-            ? $request->boolean('is_priority_customer')
-            : ! (bool) $owner->is_priority_customer;
-
-        $updates = ['is_priority_customer' => $next];
-        if (! $next) {
-            $updates['is_priority_after_cutoff'] = false;
-        }
-
-        $owner->forceFill($updates)->save();
-        User::where('parent_user_id', $owner->id)->update($updates);
-
-        PriorityCustomerService::clearCacheAndSyncAi();
-
-        Log::info('[PriorityCustomer] Super Admin cập nhật khách hàng ưu tiên', [
-            'target_user_id' => $user->id,
-            'owner_id' => $owner->id,
-            'shop_name' => $label,
-            'is_priority_customer' => $next,
-            'staff_id' => $actor->id,
-        ]);
-
-        $message = $next
-            ? "Đã gán khách hàng ưu tiên (ô màu xanh lá trước 17h) cho {$label}."
-            : "Đã gỡ {$label} khỏi danh sách khách hàng ưu tiên.";
-
-        return $this->apiResponse(true, $message, [
-            'id' => $user->id,
-            'owner_id' => $owner->id,
-            'is_priority_customer' => (bool) $owner->is_priority_customer,
-            'is_priority_after_cutoff' => (bool) $owner->is_priority_after_cutoff,
-        ]);
     }
 
     /**

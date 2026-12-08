@@ -115,14 +115,10 @@ Route::middleware(['auth:sanctum', 'admin.permission', 'forbid.shipper'])->prefi
     // hàng đang đăng nhập app đều tự châm được một lượt ghi đè.
     Route::post('customer/sync-accountant', [CustomerController::class, 'syncAllToAccountant'])
         ->middleware('admin.permission:update-customer');
-    Route::get('customer/priority-list', [CustomerController::class, 'priorityList'])
-        ->middleware('admin.permission:view-customer');
     Route::get('customer/familiar-carrier-list', [CustomerController::class, 'familiarCarrierList'])
         ->middleware('admin.permission');
     Route::apiResource('customer', CustomerController::class)->except(['destroy', 'update']);
     Route::put('customer/{customer}', [CustomerController::class, 'update'])->middleware('admin.permission:update-customer');
-    Route::post('customer/{user}/toggle-priority', [CustomerController::class, 'togglePriority'])
-        ->middleware('admin.permission:update-customer');
     Route::post('customer/{user}/toggle-familiar-carrier', [CustomerController::class, 'toggleFamiliarCarrier'])
         ->middleware('admin.permission');
     Route::delete('customer/{customer}', [CustomerController::class, 'destroy'])

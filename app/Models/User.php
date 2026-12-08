@@ -150,8 +150,6 @@ class User extends Authenticatable
             // không được đụng tới giá của khách.
             'price_adjustment' => 'decimal:2',
             'payment_before_production' => 'boolean',
-            'is_priority_customer' => 'boolean',
-            'is_priority_after_cutoff' => 'boolean',
             'is_familiar_carrier_customer' => 'boolean',
         ];
     }
@@ -567,30 +565,6 @@ class User extends Authenticatable
         return $this->roles()->where('name', self::ROLE_SUPER_ADMIN)->exists();
     }
 
-    public function effectivePriorityCustomer(): bool
-    {
-        if ($this->isSubaccount()) {
-            $owner = $this->relationLoaded('parentAccount') ? $this->parentAccount : $this->parentAccount()->first();
-            if ($owner) {
-                return (bool) $owner->is_priority_customer || (bool) $owner->is_priority_after_cutoff;
-            }
-        }
-
-        return (bool) $this->is_priority_customer || (bool) $this->is_priority_after_cutoff;
-    }
-
-    public function effectivePriorityAfterCutoffCustomer(): bool
-    {
-        if ($this->isSubaccount()) {
-            $owner = $this->relationLoaded('parentAccount') ? $this->parentAccount : $this->parentAccount()->first();
-            if ($owner) {
-                return (bool) $owner->is_priority_after_cutoff;
-            }
-        }
-
-        return (bool) $this->is_priority_after_cutoff;
-    }
-
     public function isAdminOrSuperAdmin(): bool
     {
         if ($this->relationLoaded('roles')) {
@@ -767,43 +741,6 @@ class User extends Authenticatable
             })->orWhereIn('users.parent_user_id', function ($owners) use ($apply) {
                 $owners->select('policy_owner.id')->from('users as policy_owner');
                 $apply($owners);
-            });
-        });
-    }
-
-    /**
-     * Bộ lọc khách hàng ưu tiên (gán ô màu xanh lá trước 17h).
-     * Tài khoản phụ (nhân viên của shop) khớp theo trạng thái ưu tiên của tài khoản chủ.
-     */
-    public function scopePriorityCustomer($query, mixed $isPriorityCustomer): mixed
-    {
-        $val = is_scalar($isPriorityCustomer) ? (string) $isPriorityCustomer : '';
-        if ($val === 'after_cutoff' || $val === '2') {
-            return $query->where(function ($sub) {
-                $sub->where(function ($own) {
-                    $own->whereNull('users.parent_user_id')
-                        ->where('users.is_priority_after_cutoff', true);
-                })->orWhereIn('users.parent_user_id', function ($owners) {
-                    $owners->select('priority_owner.id')
-                        ->from('users as priority_owner')
-                        ->where('priority_owner.is_priority_after_cutoff', true);
-                });
-            });
-        }
-        if ($val !== '1' && $val !== '0') {
-            return $query;
-        }
-
-        $boolVal = $val === '1';
-
-        return $query->where(function ($sub) use ($boolVal) {
-            $sub->where(function ($own) use ($boolVal) {
-                $own->whereNull('users.parent_user_id')
-                    ->where('users.is_priority_customer', $boolVal);
-            })->orWhereIn('users.parent_user_id', function ($owners) use ($boolVal) {
-                $owners->select('priority_owner.id')
-                    ->from('users as priority_owner')
-                    ->where('priority_owner.is_priority_customer', $boolVal);
             });
         });
     }

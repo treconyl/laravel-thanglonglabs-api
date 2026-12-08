@@ -61,8 +61,6 @@ class UserResource extends JsonResource
             // giá bảng giá rồi bị `OrderCreationService::resolveOrderItemsForPricing()` thu
             // giá đã cộng, đúng loại lệch mà cả đám tạm tính bên FE tồn tại để tránh.
             'price_adjustment' => $this->resolvePriceAdjustmentPercent(),
-            'is_priority_customer' => (bool) $this->effectivePriorityCustomer(),
-            'is_priority_after_cutoff' => (bool) $this->effectivePriorityAfterCutoffCustomer(),
             'convention' => $this->resolveConventionPayload(),
 
             'address' => $this->whenLoaded('addresses', function () {

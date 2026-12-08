@@ -281,6 +281,7 @@ it('forwards the rush flag and omits sheet/dpi params from the compose payload',
 
         return str_ends_with($request->url(), '/compose')
             && ($body['rush'] ?? null) === true
+            && ($body['priority_mark'] ?? null) === 'red'
             && ! array_key_exists('sheet_width_cm', $body)
             && ! array_key_exists('max_height_cm', $body)
             && ! array_key_exists('dpi', $body);

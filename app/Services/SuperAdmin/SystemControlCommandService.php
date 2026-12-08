@@ -265,8 +265,8 @@ class SystemControlCommandService
             return 'product_delegate';
         }
 
-        // 6. Điều khiển Khách hàng (hoạt động / chưa kích hoạt / vô hiệu hóa / chờ thanh toán / % giá / ưu tiên)
-        if (preg_match('/\b(khach hang|khach|shop|tiem|studio|chua kich hoat|cho kich hoat|vo hieu hoa|cho thanh toan|thanh toan truoc|chiet khau|tang gia|giam gia|uu tien truoc 17h|uu tien sau 17h|o xanh)\b/i', $ascii)
+        // 6. Điều khiển Khách hàng (hoạt động / chưa kích hoạt / vô hiệu hóa / chờ thanh toán / % giá)
+        if (preg_match('/\b(khach hang|khach|shop|tiem|studio|chua kich hoat|cho kich hoat|vo hieu hoa|cho thanh toan|thanh toan truoc|chiet khau|tang gia|giam gia)\b/i', $ascii)
             || preg_match('/[+-]?\d+(?:[\.,]\d+)?\s*%/i', $ascii)) {
             return 'customer';
         }
@@ -709,7 +709,6 @@ class SystemControlCommandService
                     'phone' => $customer->phone ?: '—',
                     'email' => $customer->email ?: '—',
                     'address' => $fullAddress ?: 'Chưa cập nhật địa chỉ',
-                    'is_priority' => (bool) $customer->is_priority,
                     'is_familiar_carrier' => (bool) $customer->is_familiar_carrier,
                     'payment_required_before_production' => (bool) $customer->payment_required_before_production,
                     'price_percent' => (float) ($customer->price_percent ?? 0),
@@ -1466,7 +1465,7 @@ class SystemControlCommandService
     }
 
     /**
-     * NHÓM 1: Điều khiển Khách hàng (Chuyển chế độ Hoạt động / Chưa kích hoạt / Vô hiệu hóa, Chờ thanh toán, % Giá, Ưu tiên).
+     * NHÓM 1: Điều khiển Khách hàng (Chuyển chế độ Hoạt động / Chưa kích hoạt / Vô hiệu hóa, Chờ thanh toán, % Giá).
      */
     private function previewCustomer(string $rawCommand, string $ascii): array
     {
@@ -1501,17 +1500,7 @@ class SystemControlCommandService
             $targetPriceAdjust = CustomerPolicy::normalizePercent($numVal);
         }
 
-        // 4. Nhận diện Khách hàng Ưu tiên (trước 17h / sau 17h)
-        $targetPriority = null;
-        if (preg_match('/\b(tat\s*uu\s*tien|bo\s*uu\s*tien|xoa\s*uu\s*tien)\b/i', $ascii)) {
-            $targetPriority = 'off';
-        } elseif (preg_match('/\b(uu\s*tien\s*sau\s*17h|uu\s*tien\s*ca\s*sau\s*17h|sau\s*17h)\b/i', $ascii)) {
-            $targetPriority = 'after_17h';
-        } elseif (preg_match('/\b(uu\s*tien\s*truoc\s*17h|khach\s*uu\s*tien|bat\s*uu\s*tien|o\s*xanh)\b/i', $ascii)) {
-            $targetPriority = 'before_17h';
-        }
-
-        // 5. Trích xuất tên / mã / SĐT khách hàng cần tìm
+        // 4. Trích xuất tên / mã / SĐT khách hàng cần tìm
         $searchKw = $this->extractCustomerKeyword($ascii);
 
         $allCustomers = User::query()
@@ -1521,7 +1510,6 @@ class SystemControlCommandService
             ->get([
                 'id', 'name', 'shop_name', 'phone', 'email', 'customer_code',
                 'status', 'price_adjustment', 'payment_before_production',
-                'is_priority_customer', 'is_priority_after_cutoff',
             ]);
 
         $matched = [];
@@ -1563,14 +1551,10 @@ class SystemControlCommandService
                 $curStatus = (string) ($c->status ?: User::ACTIVE);
                 $curPay = (bool) $c->payment_before_production;
                 $curPrice = CustomerPolicy::normalizePercent($c->price_adjustment);
-                $curPri = (bool) $c->is_priority_customer;
-                $curPriAfter = (bool) $c->is_priority_after_cutoff;
 
                 $newStatus = $targetStatus !== null ? $targetStatus : $curStatus;
                 $newPay = $targetPaymentBefore !== null ? $targetPaymentBefore : $curPay;
                 $newPrice = $targetPriceAdjust !== null ? $targetPriceAdjust : $curPrice;
-                $newPri = $targetPriority === 'off' ? false : ($targetPriority !== null ? true : $curPri);
-                $newPriAfter = $targetPriority === 'after_17h' ? true : ($targetPriority === 'before_17h' || $targetPriority === 'off' ? false : $curPriAfter);
 
                 $matched[] = [
                     'score' => $score,
@@ -1586,10 +1570,6 @@ class SystemControlCommandService
                     'target_payment_before_production' => $newPay,
                     'current_price_adjustment' => $curPrice,
                     'target_price_adjustment' => $newPrice,
-                    'current_priority' => $curPri,
-                    'current_priority_after_cutoff' => $curPriAfter,
-                    'target_priority' => $newPri,
-                    'target_priority_after_cutoff' => $newPriAfter,
                 ];
             }
         }
@@ -1615,9 +1595,6 @@ class SystemControlCommandService
         }
         if ($targetPriceAdjust !== null) {
             $summaryParts[] = 'Điều chỉnh giá → '.($targetPriceAdjust > 0 ? "+{$targetPriceAdjust}%" : "{$targetPriceAdjust}%");
-        }
-        if ($targetPriority !== null) {
-            $summaryParts[] = 'Ưu tiên → '.$targetPriority;
         }
 
         return [
@@ -1673,12 +1650,6 @@ class SystemControlCommandService
             'cho thanh toan',
             'thanh toan truoc',
             'thu tien truoc',
-            'uu tien truoc 17h',
-            'uu tien sau 17h',
-            'tat uu tien',
-            'bo uu tien',
-            'bat uu tien',
-            'o xanh',
             've gia goc',
             'gia goc',
             'tang gia',
@@ -1902,16 +1873,12 @@ class SystemControlCommandService
                     'status' => (string) ($customer->status ?: User::ACTIVE),
                     'payment_before_production' => (bool) $customer->payment_before_production,
                     'price_adjustment' => CustomerPolicy::normalizePercent($customer->price_adjustment),
-                    'is_priority_customer' => (bool) $customer->is_priority_customer,
-                    'is_priority_after_cutoff' => (bool) $customer->is_priority_after_cutoff,
                 ];
 
                 $after = [
                     'status' => (string) ($item['target_status'] ?? $before['status']),
                     'payment_before_production' => filter_var($item['target_payment_before_production'] ?? $before['payment_before_production'], FILTER_VALIDATE_BOOLEAN),
                     'price_adjustment' => CustomerPolicy::normalizePercent($item['target_price_adjustment'] ?? $before['price_adjustment']),
-                    'is_priority_customer' => filter_var($item['target_priority'] ?? $before['is_priority_customer'], FILTER_VALIDATE_BOOLEAN),
-                    'is_priority_after_cutoff' => filter_var($item['target_priority_after_cutoff'] ?? $before['is_priority_after_cutoff'], FILTER_VALIDATE_BOOLEAN),
                 ];
 
                 $customer->forceFill($after)->save();
@@ -1926,9 +1893,6 @@ class SystemControlCommandService
                 }
                 if ($before['price_adjustment'] !== $after['price_adjustment']) {
                     $diffParts[] = 'Giá: '.$before['price_adjustment'].'% → '.$after['price_adjustment'].'%';
-                }
-                if ($before['is_priority_customer'] !== $after['is_priority_customer'] || $before['is_priority_after_cutoff'] !== $after['is_priority_after_cutoff']) {
-                    $diffParts[] = 'Ưu tiên: Đã cập nhật';
                 }
 
                 $snapshots[] = [

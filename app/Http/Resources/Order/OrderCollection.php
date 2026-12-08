@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Order;
 
 use App\Models\User;
-use App\Services\Order\PriorityCustomerService;
 use App\Support\FinanceVisibility;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
@@ -59,7 +58,7 @@ class OrderCollection extends JsonResource
             'delivered_at' => $this->delivered_at ? Carbon::parse($this->delivered_at)->format('Y-m-d H:i:s') : null,
             'rush' => $this->rush,
             'is_staff_rush' => (bool) $this->is_staff_rush,
-            'priority_mark' => PriorityCustomerService::resolvePriorityMark($this->resource),
+            'priority_mark' => $this->resource->priorityMark(),
             'color_test' => $this->color_test,
             'split_delivery' => $this->split_delivery,
             // Nhãn "🔴 CHỜ THANH TOÁN" trên bảng đơn admin — ẩn với tài khoản khách hàng.

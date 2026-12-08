@@ -1052,4 +1052,14 @@ class Order extends Model
     {
         return (bool) $this->is_staff_rush;
     }
+
+    /** Mark on the workshop image and the web: staff rush (yellow) wins over customer rush (red). */
+    public function priorityMark(): ?string
+    {
+        return match (true) {
+            $this->isStaffRush() => 'yellow',
+            (bool) $this->rush => 'red',
+            default => null,
+        };
+    }
 }

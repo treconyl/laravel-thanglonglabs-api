@@ -103,15 +103,11 @@ class UserCollection extends JsonResource
     private function policyFields(): array
     {
         $policy = CustomerPolicy::for($this->resource);
-        $owner = $policy->owner();
 
         return [
             'price_adjustment' => $policy->priceAdjustmentPercent(),
             'payment_before_production' => $policy->paymentBeforeProduction(),
             'policy_inherited' => $this->parent_user_id !== null,
-            'is_priority_customer' => (bool) $owner->is_priority_customer || (bool) $owner->is_priority_after_cutoff,
-            'is_priority_after_cutoff' => (bool) $owner->is_priority_after_cutoff,
-            'priority_inherited' => $this->parent_user_id !== null,
         ];
     }
 }

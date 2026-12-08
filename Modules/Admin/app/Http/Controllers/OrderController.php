@@ -372,8 +372,7 @@ class OrderController extends Controller
         // tai khoan dung ten don. Eager-load chu KHONG lazy: trang danh sach lay toi
         // 5000 dong/trang, doc kieu lazy la 5000 query.
         $query = Order::with([
-            // Flag columns feed `PriorityCustomerService::resolvePriorityMark` (no `users` query per row).
-            'user:id,name,phone,parent_user_id,is_priority_customer,is_priority_after_cutoff',
+            'user:id,name,phone,parent_user_id',
             'user.addresses',
             'user.parentAccount.addresses',
             'parentOrder:id,code',

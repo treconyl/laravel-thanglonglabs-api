@@ -27,7 +27,6 @@ use App\Services\Order\Exceptions\OrderItemImagesMissingException;
 use App\Services\Order\OrderConfirmationService;
 use App\Services\Order\OrderCreationService;
 use App\Services\Order\OrderItemsUpdateService;
-use App\Services\Order\PriorityCustomerService;
 use App\Services\Order\ProductionStatusSync;
 use App\Services\OrderRecognitionService;
 use App\Support\AmountInWords;
@@ -89,7 +88,7 @@ class OrderController extends Controller
         $statuses = array_values(array_filter((array) $request->input('status')));
         Validator::make(['status' => $statuses], ['status.*' => ['string', Rule::in(Order::statusList())]])->validate();
 
-        // `user` carries the priority-flag columns + `parentAccount` for `OrderCollection` (no query per row);
+        // `user.parentAccount` feeds `OrderCollection` (no query per row);
         // `items.*` relations are what `OrderItemResource` / `ProductResource` read.
         $query = Order::with([
             'items.product.category',
@@ -98,7 +97,7 @@ class OrderController extends Controller
             'items.product.frameType',
             'items.printConfirmedByUser',
             'items.cncConfirmedByUser',
-            'user:id,name,phone,shop_name,parent_user_id,is_priority_customer,is_priority_after_cutoff',
+            'user:id,name,phone,shop_name,parent_user_id',
             'user.parentAccount',
             'deliveryProofs',
         ])
@@ -4041,7 +4040,7 @@ class OrderController extends Controller
 
             $customerName = $this->resolveWorkshopCustomerName($order);
             $isLabMachine = $this->resolveOrderIsLabMachine($order);
-            $priorityMark = PriorityCustomerService::resolvePriorityMark($order) ?? 'none';
+            $priorityMark = $order->priorityMark() ?? 'none';
             $deliveryNotes = trim((string) ($order->delivery_notes ?? ''));
 
             $aiResume = $this->callAiOrderEndpoint('/api/order-resume-delta', [
@@ -4397,7 +4396,7 @@ class OrderController extends Controller
 
         $customerName = $this->resolveWorkshopCustomerName($order);
         $isLabMachine = $this->resolveOrderIsLabMachine($order);
-        $priorityMark = PriorityCustomerService::resolvePriorityMark($order) ?? 'none';
+        $priorityMark = $order->priorityMark() ?? 'none';
         $deliveryNotes = trim((string) ($order->delivery_notes ?? ''));
 
         $this->callAiOrderEndpoint('/api/order-resume-delta', [
@@ -4699,7 +4698,7 @@ class OrderController extends Controller
             $faceTypeLabel = $newItem ? $this->resolveReprintFaceTypeLabel($newItem) : '4K (~ meka)';
             $workshopCustomerName = $this->resolveWorkshopCustomerName($newOrder);
             $isLabMachine = $this->resolveOrderIsLabMachine($newOrder);
-            $priorityMark = PriorityCustomerService::resolvePriorityMark($newOrder) ?? 'none';
+            $priorityMark = $newOrder->priorityMark() ?? 'none';
             $baseUrl = rtrim((string) config('app.url'), '/');
             // Ưu tiên fallbackImageUrl là file gốc chất lượng cao, tuyệt đối không dùng _preview.webp
             $fallbackImageUrl = '';

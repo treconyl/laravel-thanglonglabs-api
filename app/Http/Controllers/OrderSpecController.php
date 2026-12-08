@@ -6,7 +6,6 @@ use App\Models\Order;
 use App\Models\ProductCategory;
 use App\Models\User;
 use App\Services\DriveIntake\FolderCatalogDictionary;
-use App\Services\Order\PriorityCustomerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -227,7 +226,7 @@ class OrderSpecController extends Controller
                 'status' => $order->status,
                 'rush' => (bool) $order->rush,
                 'is_staff_rush' => (bool) $order->is_staff_rush,
-                'priority_mark' => PriorityCustomerService::resolvePriorityMark($order),
+                'priority_mark' => $order->priorityMark(),
                 'created_at' => $order->created_at?->copy()->utc()->format('Y-m-d H:i:s'),
                 'age_min' => $order->created_at ? (int) $order->created_at->diffInMinutes(now()) : -1,
                 'is_material_only' => ! $hasImages,
@@ -439,7 +438,7 @@ class OrderSpecController extends Controller
                 ...($this->resolveAddressAndCarrier($order)),
                 'rush' => (bool) $order->rush,
                 'is_staff_rush' => (bool) $order->is_staff_rush,
-                'priority_mark' => PriorityCustomerService::resolvePriorityMark($order),
+                'priority_mark' => $order->priorityMark(),
                 'ghi_chu' => trim((string) ($order->notes ?? '')) ?: null,
                 'ghi_chu_giao' => $combinedCustomerNote !== '' ? $combinedCustomerNote : null,
                 'ghi_chu_khach_goc' => $deliveryNote !== '' ? $deliveryNote : null,

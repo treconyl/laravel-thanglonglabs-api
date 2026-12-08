@@ -33,7 +33,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
-			count: 2
+			count: 1
 			path: Modules/Admin/app/Http/Controllers/CustomerController.php
 
 		-
@@ -805,18 +805,6 @@ parameters:
 			path: app/Http/Resources/Order/OrderResource.php
 
 		-
-			message: '#^Call to an undefined method App\\Http\\Resources\\User\\UserResource\:\:effectivePriorityAfterCutoffCustomer\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Resources/User/UserResource.php
-
-		-
-			message: '#^Call to an undefined method App\\Http\\Resources\\User\\UserResource\:\:effectivePriorityCustomer\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Resources/User/UserResource.php
-
-		-
 			message: '#^Call to an undefined method App\\Http\\Resources\\User\\UserResource\:\:relationLoaded\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -1373,36 +1361,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Order/OrderItemsUpdateService.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 2
-			path: app/Services/Order/PriorityCustomerService.php
-
-		-
-			message: '#^Method App\\Services\\Order\\PriorityCustomerService\:\:getActivePriorityData\(\) should return array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, always_user_ids\: array\<int, int\>, always_keywords\: array\<int, string\>, cutoff_hour\: int\} but returns array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, cutoff_hour\: int\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Order/PriorityCustomerService.php
-
-		-
-			message: '#^Offset ''always_keywords'' on array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, always_user_ids\: array\<int, int\>, always_keywords\: array\<int, string\>, cutoff_hour\: int\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Services/Order/PriorityCustomerService.php
-
-		-
-			message: '#^Offset ''always_user_ids'' on array\{user_ids\: array\<int, int\>, keywords\: array\<int, string\>, always_user_ids\: array\<int, int\>, always_keywords\: array\<int, string\>, cutoff_hour\: int\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Services/Order/PriorityCustomerService.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<non\-falsy\-string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 2
-			path: app/Services/Order/PriorityCustomerService.php
 
 		-
 			message: '#^Offset ''confidence'' on array\{photo\: App\\Models\\OrderItemPhoto, confidence\: float, hash_score\: float\|null, embedding_score\: float\|null, raw_embedding_score\: float\|null, siglip_score\: float\|null, match_method\: string\} on left side of \?\? always exists and is not nullable\.$#'

@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\SystemAlertController;
+use App\Services\Order\FamiliarCarrierService;
+use App\Services\Order\MonthlyCustomerRevenueReportService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -108,11 +112,10 @@ Schedule::command('product:push-accountant --apply')
     ->runInBackground()
     ->when(fn () => (bool) config('services.accountant_sync.hourly_item_push'));
 
-
 // Tự động gán số xe có sẵn và chuyển sang Đã giao sau 1 tiếng (60 phút) kể từ khi nhân viên quầy
 // quét mã QR sang Đang giao (`delivering`) đối với các khách hàng trong danh sách "Khách hàng xe quen".
 Artisan::command('orders:auto-assign-familiar-carrier', function () {
-    $count = app(\App\Services\Order\FamiliarCarrierService::class)->autoAssignOverdue(60);
+    $count = app(FamiliarCarrierService::class)->autoAssignOverdue(60);
     if ($count > 0) {
         $this->info("Đã tự động gán số xe có sẵn cho {$count} đơn hàng (Khách hàng xe quen).");
     }
@@ -124,11 +127,12 @@ Schedule::command('orders:auto-assign-familiar-carrier')
 
 // Tự động tổng hợp & gửi báo cáo doanh thu cuối tháng (hoặc ngày/giờ tùy chọn) của các khách hàng được tích chọn cho Sếp (thông báo trong app).
 Artisan::command('reports:send-monthly-selected-revenue {--force : Gửi ngay báo cáo tháng hiện tại không chờ lịch}', function () {
-    $service = app(\App\Services\Order\MonthlyCustomerRevenueReportService::class);
+    $service = app(MonthlyCustomerRevenueReportService::class);
     if ($this->option('force')) {
-        $now = \Illuminate\Support\Carbon::now('Asia/Ho_Chi_Minh');
+        $now = Carbon::now('Asia/Ho_Chi_Minh');
         $res = $service->sendReport((int) $now->year, (int) $now->month, false);
         $this->info((string) ($res['message'] ?? 'Done'));
+
         return;
     }
     if ($service->checkAndRunScheduledReport()) {
@@ -141,11 +145,11 @@ Schedule::command('reports:send-monthly-selected-revenue')
     ->withoutOverlapping(5);
 
 // Tự động nhắc qua hệ thống loa xưởng lúc 09:30 và 10:00 sáng hôm sau cho các đơn tạo từ hôm trước
-// thuộc diện: Khách tích Gấp, Khách ưu tiên, Khách Quầy tích gấp mà chưa hoàn thành sản xuất.
+// thuộc diện: Khách tích Gấp, Khách Quầy tích gấp mà chưa hoàn thành sản xuất.
 Artisan::command('orders:remind-yesterday-priority {--stage=0930 : Mốc giờ nhắc (0930 hoặc 1000)} {--date= : Ngày tạo đơn cần quét (YYYY-MM-DD, mặc định hôm qua)}', function () {
     $stage = (string) ($this->option('stage') ?: '0930');
     $date = $this->option('date') ? (string) $this->option('date') : null;
-    $res = app(\App\Http\Controllers\SystemAlertController::class)
+    $res = app(SystemAlertController::class)
         ->triggerYesterdayPriorityOrderReminders($stage, $date);
     $this->info(sprintf(
         'Đã chạy nhắc loa mốc %s cho đơn ngày %s: %d đơn, %d cảnh báo.',
