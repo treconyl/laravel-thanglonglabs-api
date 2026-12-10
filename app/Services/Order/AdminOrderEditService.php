@@ -705,6 +705,6 @@ class AdminOrderEditService
 
         $sizeText = $product->buildSizeSummary();
 
-        return trim($product->name.($sizeText ? ' - '.$sizeText : ''), ' -');
+        return $product->nameWithSize($sizeText);
     }
 }

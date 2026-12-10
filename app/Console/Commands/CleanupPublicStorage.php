@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
+use App\Models\OrderStatusLog;
 use App\Services\Upload\OrderImageUploadService;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -23,7 +24,7 @@ class CleanupPublicStorage extends Command
      *
      * @var string
      */
-    protected $signature = 'storage:cleanup-public {--days= : Delete files older than this many days (deprecated)} {--hours=1 : Delete files older than this many hours} {--draft-image-hours=1 : Keep customer draft images (uploaded, no order yet) this many hours} {--preview-days=62 : Keep display previews this many days (2 months)} {--order-days=62 : Keep images of a FINISHED order this many days after the order was created (2 months)} {--original-hours=24 : Delete FULL-RES originals this many hours after order creation} {--original-days= : (deprecated) same as --original-hours but in days} {--midnight-yesterday : At 00:00 midnight, delete all original files from the previous calendar day}';
+    protected $signature = 'storage:cleanup-public {--days= : Delete files older than this many days (deprecated)} {--hours=1 : Delete files older than this many hours} {--draft-image-hours=1 : Keep customer draft images (uploaded, no order yet) this many hours} {--preview-days=62 : Keep display previews this many days (2 months)} {--order-days=62 : Keep images of a FINISHED order this many days after the order was created (2 months)} {--original-hours=24 : Delete FULL-RES originals this many hours after order creation} {--original-days= : (deprecated) same as --original-hours but in days} {--original-minutes= : Delete FULL-RES originals this many minutes after the workshop took the order (status left created); --original-hours stays the fallback for orders the workshop never confirmed} {--midnight-yesterday : At 00:00 midnight, delete all original files from the previous calendar day}';
 
     /**
      * The console command description.
@@ -112,6 +113,14 @@ class CleanupPublicStorage extends Command
             }
         }
 
+        // Xưởng đã nhận đơn (đơn rời `created`, callback xưởng ghi log) nghĩa là ảnh gốc
+        // đã nằm trên ổ xưởng: bản trên VPS chỉ giữ thêm `--original-minutes` phút.
+        // Đơn đã đẩy xuống nhưng xưởng chưa xác nhận vẫn đi theo mốc giờ ở trên.
+        $originalMinutes = $this->option('original-minutes');
+        $releasedCutoff = $originalMinutes === null
+            ? null
+            : now()->subMinutes(max((int) $originalMinutes, 1))->getTimestamp();
+
         $orders = $this->orderRetentionMap();
 
         $disk = Storage::disk('public');
@@ -174,7 +183,10 @@ class CleanupPublicStorage extends Command
                 // `exists()` xuống đĩa cho từng file.
                 if ($order['original_expendable']
                     && ! str_ends_with($file, '_preview.webp')
-                    && $order['created_at'] <= $originalCutoff
+                    && ($order['created_at'] <= $originalCutoff
+                        || ($releasedCutoff !== null
+                            && $order['released_at'] !== null
+                            && $order['released_at'] <= $releasedCutoff))
                 ) {
                     if ($this->hasSiblingPreview($disk, $file) || $this->ensureSiblingPreview($disk, $file)) {
                         if ($disk->delete($file)) {
@@ -415,15 +427,27 @@ class CleanupPublicStorage extends Command
 
         $map = [];
 
+        /** @var array<int, string> $releasedAtByOrder first time each order left `created` */
+        $releasedAtByOrder = OrderStatusLog::query()
+            ->where('status', '!=', Order::STATUS_CREATED)
+            ->groupBy('order_id')
+            ->selectRaw('order_id, MIN(created_at) AS released_at')
+            ->pluck('released_at', 'order_id')
+            ->all();
+
         Order::query()
-            ->select(['code', 'status', 'ai_dispatched_at', 'created_at'])
+            ->select(['id', 'code', 'status', 'ai_dispatched_at', 'created_at'])
             ->cursor()
-            ->each(function (Order $order) use (&$map, $finishedStatuses, $originalExpendableStatuses): void {
+            ->each(function (Order $order) use (&$map, $finishedStatuses, $originalExpendableStatuses, $releasedAtByOrder): void {
+                $releasedAt = $order->status !== Order::STATUS_CREATED && isset($releasedAtByOrder[$order->id])
+                    ? strtotime((string) $releasedAtByOrder[$order->id])
+                    : false;
                 $map[$order->code] = [
                     'finished' => in_array($order->status, $finishedStatuses, true),
                     'original_expendable' => $order->ai_dispatched_at !== null
                         || in_array($order->status, $originalExpendableStatuses, true),
                     'created_at' => (int) ($order->created_at?->getTimestamp() ?? 0),
+                    'released_at' => $releasedAt === false ? null : $releasedAt,
                 ];
             });
 

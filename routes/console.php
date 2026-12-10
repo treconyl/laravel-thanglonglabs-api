@@ -7,7 +7,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::command('storage:cleanup-public --hours=1 --preview-days=62 --order-days=62 --original-hours=24')->hourly();
+// Ổ VPS nhỏ: ảnh gốc chỉ giữ 30 phút sau khi xưởng nhận đơn (bản thật nằm ở ổ xưởng),
+// nên quét 10 phút một lần thay vì mỗi giờ.
+Schedule::command('storage:cleanup-public --hours=1 --preview-days=62 --order-days=62 --original-hours=24 --original-minutes=30')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('storage:cleanup-public --hours=1 --preview-days=62 --order-days=62 --original-hours=24 --midnight-yesterday')->dailyAt('00:00');
 
 // Lưới an toàn cho lỗi "đơn trỏ vào thư mục nháp" (xem AuditOrderImagePaths):

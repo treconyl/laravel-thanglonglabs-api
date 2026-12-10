@@ -1930,7 +1930,12 @@ class OrderController extends Controller
     public function showByCode(string $code): JsonResponse
     {
         try {
-            $order = Order::with(['items.product', 'user'])
+            // statusLogs: the scan page shows "from -> to, by whom" right after a scan.
+            $order = Order::with([
+                'items.product',
+                'user',
+                'statusLogs' => fn ($q) => $q->with('user:id,name')->orderBy('created_at'),
+            ])
                 ->where('code', $code)
                 ->firstOrFail();
 

@@ -532,7 +532,7 @@ class OrderCreationService
             $facePrice = null;
             $framePrice = null;
         } else {
-            $productName = trim($product->name.($sizeText ? ' - '.$sizeText : ''), ' -');
+            $productName = $product->nameWithSize($sizeText);
             $customWidth = $product->width_cm;
             $customHeight = $product->height_cm;
             $pricingSizeLabel = null;

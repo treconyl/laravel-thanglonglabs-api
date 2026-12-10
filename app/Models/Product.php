@@ -153,4 +153,23 @@ class Product extends Model
     {
         return $this->hasMany(ProductMaterialRule::class, 'product_id');
     }
+
+    /**
+     * "Ảnh gỗ lụa 13x18" + "13×18" → "Ảnh gỗ lụa 13x18": append " - <size>" only when the
+     * name does not already carry that size (x / X / * / × and spaces count as equal).
+     */
+    public function nameWithSize(?string $sizeText): string
+    {
+        $name = trim((string) $this->name);
+        $sizeText = trim((string) $sizeText);
+        if ($sizeText === '') {
+            return trim($name, ' -');
+        }
+        $norm = fn (string $v): string => mb_strtolower((string) preg_replace(['/\s+/u', '/[xX*×]/u'], ['', 'x'], $v));
+        if ($name !== '' && str_contains($norm($name), $norm($sizeText))) {
+            return trim($name, ' -');
+        }
+
+        return trim($name.' - '.$sizeText, ' -');
+    }
 }
