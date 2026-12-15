@@ -16,7 +16,7 @@
     ],
     "require": {
         "php": "^8.3",
-        "apexseo/laravel-connector": "^2.0",
+        "apexseo/laravel-connector": "^2.1",
         "barryvdh/laravel-dompdf": "^3.1.2",
         "google/apiclient": "^2.20",
         "google/apiclient-services": "^0.468.0",
