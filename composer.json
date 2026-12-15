@@ -11,7 +11,8 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "git@github.com:treconyl/master-seo.git"
+            "url": "git@github.com:treconyl/master-seo.git",
+            "no-api": true
         }
     ],
     "require": {

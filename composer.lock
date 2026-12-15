@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "448afbccd2504dc1390f31a205fa5dad",
+    "content-hash": "0fe3c4e166f6e7ba0cffa6bc54985b2d",
     "packages": [
         {
             "name": "apexseo/laravel-connector",
@@ -13,12 +13,6 @@
                 "type": "git",
                 "url": "git@github.com:treconyl/master-seo.git",
                 "reference": "08928ae8398aa69ca3303b9baa0de2bba835499f"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/treconyl/master-seo/zipball/08928ae8398aa69ca3303b9baa0de2bba835499f",
-                "reference": "08928ae8398aa69ca3303b9baa0de2bba835499f",
-                "shasum": ""
             },
             "require": {
                 "illuminate/auth": "^10.20|^11.0|^12.0|^13.0",
