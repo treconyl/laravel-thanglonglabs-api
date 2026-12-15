@@ -8,8 +8,15 @@
         "framework"
     ],
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "git@github.com:treconyl/master-seo.git"
+        }
+    ],
     "require": {
         "php": "^8.3",
+        "apexseo/laravel-connector": "^2.0",
         "barryvdh/laravel-dompdf": "^3.1.2",
         "google/apiclient": "^2.20",
         "google/apiclient-services": "^0.468.0",
